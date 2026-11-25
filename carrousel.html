@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LABO – Carrousel</title>
+    <!-- Librairie locale pour l'exportation PNG -->
+    <script src="html2canvas.min.js"></script>
+    
+    <style>
+        /* Déclaration des polices locales */
+        @font-face {
+            font-family: 'Verlag-Bold';
+            src: url('Verlag Black.otf') format('opentype');
+            font-weight: 900;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Verlag-MidBold';
+            src: url('Verlag Bold.otf') format('opentype');
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Verlag-Book';
+            src: url('Verlag Book.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f0f2f5; 
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 80px 20px 90px 20px;
+            position: relative;
+        }
+
+        /* Titre en haut à gauche */
+        .app-title {
+            position: fixed;
+            top: 21px;
+            left: 20px;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            color: #111111;
+            z-index: 800;
+            line-height: 44px;
+        }
+
+        /* Bouton coin supérieur droit (Menu principal) */
+        .top-right-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 1000;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333333;
+        }
+
+        .top-right-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .top-right-btn img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+
+        .top-right-btn.is-active img {
+            display: none;
+        }
+
+        .top-right-btn.is-active::after {
+            content: '✕';
+            font-family: Arial, sans-serif;
+            font-size: 22px;
+            color: #333333;
+            line-height: 1;
+        }
+
+        /* MENU OVERLAY PLEIN ÉCRAN */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(225, 0, 26, 0.85);
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        .menu-title {
+            font-family: 'Verlag-Bold', 'Verlag', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            color: #FFFFFF;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: default;
+            user-select: none;
+            margin-bottom: 20px;
+        }
+
+        .menu-divider {
+            width: 100%;
+            height: 1px;
+            background-color: #FFFFFF;
+            opacity: 0.5;
+            border: none;
+            margin-bottom: 40px;
+        }
+
+        .menu-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 100%;
+        }
+
+        .menu-item {
+            font-family: 'Verlag-Bold', 'Verlag', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: #FFFFFF;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            user-select: none;
+        }
+
+        .menu-item:hover {
+            transform: scale(1.04);
+            opacity: 0.9;
+        }
+
+        /* Conteneur principal */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            width: 100%;
+        }
+        
+        .slide-count-bar + .divider {
+            margin-top: -6px;
+            margin-bottom: 6px;
+        }
+
+        /* Barre supérieure : Quantité de slides */
+        .slide-count-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .slide-count-bar label {
+            font-weight: bold;
+            font-size: 15px;
+            color: #333333;
+        }
+
+        .slide-count-select {
+            background: #ffffff;
+            border: 1px solid #dcdcdc;
+            padding: 9px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #333333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            outline: none;
+        }
+
+        .slide-count-select:hover,
+        .slide-count-select:focus {
+            border-color: #E1001A;
+        }
+
+        .divider {
+            width: 938px;
+            max-width: 100%;
+            height: 1px;
+            background-color: #c7c7c7;
+            border: none;
+        }
+
+        /* Liste verticale des slides */
+        .slides-list {
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .slide-workspace {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .slide-workspace.is-hidden {
+            display: none;
+        }
+
+        .controls { 
+            width: 350px; 
+            background: white; 
+            padding: 24px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
+        }
+
+        .controls h3.slide-panel-title {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+            color: #111;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 0;
+        }
+
+        .slide-panel-title .slide-num {
+            color: #E1001A;
+        }
+
+        .slide-panel-title .slide-role {
+            font-size: 20px;
+            font-weight: bold;
+            color: #E1001A;
+        }
+
+        /* Boîtes de regroupement des champs (même style que .file-upload-btn) */
+        .field-group-box {
+            background-color: #FFFFFF;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 15px;
+            transition: border-color 0.2s ease;
+        }
+
+        .field-group-box:hover {
+            border-color: #bbbbbb;
+        }
+
+        .field-group-box > label:first-child {
+            margin-top: 0;
+        }
+
+        .title-field-wrapper {
+            position: relative;
+        }
+
+        .controls label { 
+            display: block; 
+            margin-top: 15px; 
+            margin-bottom: 8px; 
+            font-weight: bold; 
+            font-size: 14px;
+            color: #333;
+        }
+
+        .controls input[type="text"], 
+        .controls textarea { 
+            width: 100%; 
+            padding: 10px; 
+            box-sizing: border-box; 
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .controls input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #E1001A;
+        }
+
+        .file-upload-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #EFEFEF;
+            color: #333333;
+            border: 1px solid #B2B2B2;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .file-upload-btn:hover {
+            background-color: #dcdee0;
+            border-color: #bbbbbb;
+        }
+
+        .file-name-display {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .btn-export {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background-color: #E1001A;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-export:hover {
+            background-color: #b80015;
+        }
+
+        .btn-export:active {
+            transform: scale(0.99);
+        }
+
+        /* Bouton "Aide-mémoire" + panneau fixe en bas à gauche */
+        .btn-aide-memoire {
+            position: fixed;
+            left: 24px;
+            bottom: 24px;
+            padding: 10px 18px;
+            background-color: #ffffff;
+            color: #333333;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 850;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-aide-memoire:hover {
+            background-color: #f8f8f8;
+            border-color: #E1001A;
+        }
+
+        .btn-aide-memoire.is-open {
+            border-color: #E1001A;
+            color: #E1001A;
+        }
+
+        .aide-memoire-panel {
+            display: none;
+            position: fixed;
+            left: 24px;
+            bottom: 72px;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 850;
+        }
+
+        .aide-memoire-panel.is-visible {
+            display: flex;
+        }
+
+        .aide-memoire-card {
+            padding: 12px 16px;
+            background-color: #ffffff;
+            color: #464646;
+            border-left: 4px solid #E1001A;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .aide-memoire-card strong {
+            color: #E1001A;
+        }
+
+        .aide-memoire-tag {
+            color: #E1001A;
+            font-weight: bold;
+        }
+
+        /* Bouton global "Tout exporter" fixe en bas à droite */
+        .btn-export-all {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: auto;
+            padding: 12px 24px;
+            background-color: #E1001A;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 4px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 850;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-export-all:hover:not(:disabled) {
+            background-color: #b80015;
+        }
+
+        .btn-export-all:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .btn-export-all:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        /* Zone de prévisualisation — Format TikTok Régulier (Slide 1 conservée intacte) */
+        .preview-container { 
+            position: relative; 
+            width: 558px; 
+            height: 750px;
+            background-color: #969ca4; 
+            overflow: hidden; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
+            border-radius: 7px;
+            cursor: move;
+            transition: background-color 0.3s ease;
+        }
+
+        /* IMAGE DE FOND */
+        .bg-image { 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            min-width: 100%; 
+            min-height: 100%; 
+            width: auto; 
+            height: auto; 
+            max-width: none;
+            max-height: none;
+            display: none; 
+            cursor: move;
+            user-select: none;
+            transform-origin: center center;
+        }
+
+        .bg-image:active {
+            cursor: grabbing;
+        }
+
+        .text-box {
+            position: absolute; 
+            display: block;
+            left: 47.3px;    
+            top: 51.3px;
+            right: 47.3px;
+            z-index: 10;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+
+        .surtitre-output {
+            font-family: 'Verlag-Bold', 'Verlag', sans-serif;
+            font-weight: 900;
+            font-size: 22px;
+            color: #FFFFFF;
+            background-color: #E1001A;
+            padding: 4px 8px;
+            display: none;
+            margin-bottom: 7.5px;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* Quand le surtitre est masqué, compense les 17px de padding vertical du titre inline */
+        .surtitre-output[style*="display: none"] + .title-lines-container,
+        .surtitre-output:not([style*="inline-block"]) + .title-lines-container {
+            padding-top: 17px;
+        }
+
+        .title-paragraph {
+            margin: 0;
+            padding: 0;
+        }
+
+        .title-text {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* STYLE DU TITRE TIKTOK RÉGULIER */
+        .title-line {
+            font-family: 'Verlag-Bold', 'Verlag', sans-serif;
+            font-weight: 900;
+            font-size: 48px;
+            line-height: 1.12;          
+            letter-spacing: -0.03em;
+            color: #000000;
+            background-color: #FFFFFF;
+            padding: 10px 14px;
+            display: inline;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+
+        /* Bloc Journaliste + Agence sous la dernière ligne du titre */
+        .credits-box {
+            margin-top: 40px;
+            display: none;
+            position: relative;
+            z-index: 3;
+        }
+
+        .title-lines-container:empty + .credits-box {
+            margin-top: 0;
+        }
+
+        .journaliste-output {
+            font-family: 'Verlag-MidBold', 'Verlag', sans-serif;
+            font-weight: bold;
+            font-size: 25px;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+            color: #FFFFFF;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            display: none;
+        }
+
+        .agence-output {
+            font-family: 'Verlag-Book', 'Verlag', sans-serif;
+            font-weight: normal;
+            font-size: 25px;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+            color: #FFFFFF;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            display: none;
+        }
+
+        /* gradient credits photo */
+        .slide-bottom-gradient {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 160px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0) 40%);
+            z-index: 5;
+            pointer-events: none;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Bas de vignettes & Crédits photo en bas de la slide */
+        .footer-meta-box {
+            position: absolute;
+            left: 15px;
+            bottom: 12px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .bas-vignettes-output {
+            font-family: 'Verlag-Book', 'Verlag', sans-serif;
+            font-weight: normal;
+            font-size: 20px;
+            line-height: 1.25;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            display: none;
+        }
+
+        .credits-photo-output {
+            font-family: 'Verlag-Book', 'Verlag', sans-serif;
+            font-weight: normal;
+            font-size: 13px;
+            line-height: 1.25;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.9);
+            display: none;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        /* CURSEUR ROUGE */
+        .cursor-l {
+            color: #E1001A;
+            display: inline-block;
+            font-family: 'Verlag-Bold', 'Verlag', sans-serif !important;
+            margin-left: 0.18em;
+            transform: scaleX(0.8) scaleY(1.2) translateY(3px);
+            transform-origin: left center;
+        }
+
+        /* Faux italique avec espacement automatique */
+        .title-line i, .surtitre-output i, .journaliste-output i, .agence-output i,
+        .bas-vignettes-output i, .credits-photo-output i, .lead-output i {
+            font-style: normal;
+            display: inline-block;
+            transform: skewX(-14deg);
+            -webkit-transform: skewX(-14deg);
+            transform-origin: center bottom;
+            padding-right: 0.15em;
+        }
+
+        /* Exposant (*texte*) et Indice (-texte-) via Dynamic Text Formatter */
+        .title-line sup.text-sup,
+        .title-line sub.text-sub,
+        .surtitre-output sup.text-sup,
+        .surtitre-output sub.text-sub,
+        .journaliste-output sup.text-sup,
+        .journaliste-output sub.text-sub,
+        .agence-output sup.text-sup,
+        .agence-output sub.text-sub,
+        .bas-vignettes-output sup.text-sup,
+        .bas-vignettes-output sub.text-sub,
+        .credits-photo-output sup.text-sup,
+        .credits-photo-output sub.text-sub,
+        .lead-output sup.text-sup,
+        .lead-output sub.text-sub {
+            font-size: 0.58em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+
+        .title-line sup.text-sup,
+        .surtitre-output sup.text-sup,
+        .journaliste-output sup.text-sup,
+        .agence-output sup.text-sup,
+        .bas-vignettes-output sup.text-sup,
+        .credits-photo-output sup.text-sup,
+        .lead-output sup.text-sup {
+            top: -0.45em;
+        }
+
+        .title-line sub.text-sub,
+        .surtitre-output sub.text-sub,
+        .journaliste-output sub.text-sub,
+        .agence-output sub.text-sub,
+        .bas-vignettes-output sub.text-sub,
+        .credits-photo-output sub.text-sub,
+        .lead-output sub.text-sub {
+            bottom: -0.22em;
+        }
+
+        /* =====================================================================
+           STYLES SPÉCIFIQUES AUX SLIDES 2 À 6 UNIQUEMENT
+           (Aucun impact sur le style ou le comportement de la Slide 1)
+           ===================================================================== */
+        .controls-secondary select.coloration-select {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #333333;
+            background-color: #FFFFFF;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .controls-secondary select.coloration-select:hover,
+        .controls-secondary select.coloration-select:focus {
+            border-color: #E1001A;
+        }
+
+        .preview-container.is-secondary-slide {
+            cursor: default;
+        }
+
+        /* Thème Blanc : fond blanc, police noire */
+        .preview-container.is-secondary-slide.theme-blanc {
+            background-color: #FFFFFF;
+            color: #000000;
+        }
+
+        .preview-container.is-secondary-slide.theme-blanc .lead-output,
+        .preview-container.is-secondary-slide.theme-blanc .bas-vignettes-output,
+        .preview-container.is-secondary-slide.theme-blanc .credits-photo-output {
+            color: #000000;
+            text-shadow: none;
+        }
+
+        /* Thème Noir : fond noir, police blanche */
+        .preview-container.is-secondary-slide.theme-noir {
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+
+        .preview-container.is-secondary-slide.theme-noir .lead-output,
+        .preview-container.is-secondary-slide.theme-noir .bas-vignettes-output,
+        .preview-container.is-secondary-slide.theme-noir .credits-photo-output {
+            color: #FFFFFF;
+            text-shadow: none;
+        }
+
+        /* Cadre image rectangulaire (1/3 du canevas = 250px de haut, marge 50px haut/gauche/droite) */
+        .preview-container.is-secondary-slide .secondary-image-frame {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            right: 50px;
+            height: 250px;
+            overflow: hidden;
+            background-color: #969ca4;
+            cursor: move;
+            transition: background-color 0.2s ease;
+        }
+
+        /* Zone de texte Lead sous l'image */
+        .preview-container.is-secondary-slide .secondary-lead-box {
+            position: absolute;
+            top: 330px;
+            left: 50px;
+            right: 50px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .preview-container.is-secondary-slide .lead-output {
+            font-family: 'Verlag-MidBold', 'Verlag', sans-serif;
+            font-weight: bold;
+            font-size: 30px;
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+            word-wrap: break-word;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Titre en haut à gauche -->
+    <div class="app-title">LABO – Carrousel</div>
+
+    <!-- Bouton coin supérieur droit -->
+    <button class="top-right-btn" id="externalLinkBtn" title="Menu principal">
+        <img id="menuIcon" src="images/imgbouton.png" alt="Icône menu">
+    </button>
+
+    <!-- MENU OVERLAY PLEIN ÉCRAN -->
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-options">
+            <div class="menu-title">Outils LABO</div>
+            <div class="menu-divider"></div>
+            <div class="menu-items-list">
+                <div class="menu-item" id="btnGoVignettes">Vignettes</div>
+                <div class="menu-item" id="btnGoPinterest">Pinterest</div>
+                <div class="menu-item" id="btnGoCarrousel">Carrousel</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+
+        <!-- Sélecteur de quantité de slides -->
+        <div class="slide-count-bar">
+            <label for="slideCountSelect">Quantité de slides :</label>
+            <select id="slideCountSelect" class="slide-count-select">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+            </select>
+        </div>
+
+        <!-- Filet séparateur -->
+        <div class="divider"></div>
+
+        <!-- Conteneur vertical des slides -->
+        <div class="slides-list" id="slidesList"></div>
+
+    </div>
+
+    <!-- Aide-mémoire fixe en bas à gauche -->
+    <div class="aide-memoire-panel" id="aideMemoirePanel" role="region" aria-label="Aide-mémoire">
+        <div class="aide-memoire-card">
+            <strong>Rappel :</strong> Insérez impérativement vos sauts<br/>de ligne à la main.
+        </div>
+        <div class="aide-memoire-card">
+            <strong>Balises :</strong>&nbsp;&nbsp;italique <span class="aide-memoire-tag">_</span>&nbsp;&nbsp; exposant <span class="aide-memoire-tag">*</span>&nbsp;&nbsp; indice <span class="aide-memoire-tag">–</span>
+        </div>
+    </div>
+    <button type="button" class="btn-aide-memoire" id="aideMemoireBtn" aria-expanded="false" aria-controls="aideMemoirePanel">Aide-mémoire</button>
+
+    <!-- Bouton global Tout exporter fixe en bas à droite -->
+    <button type="button" class="btn-export-all" id="exportAllBtn">Tout exporter les slides</button>
+
+<script>
+    const MAX_SLIDES = 6;
+    const slidesList = document.getElementById('slidesList');
+    const slideCountSelect = document.getElementById('slideCountSelect');
+    const exportAllBtn = document.getElementById('exportAllBtn');
+
+    const aideMemoireBtn = document.getElementById('aideMemoireBtn');
+    const aideMemoirePanel = document.getElementById('aideMemoirePanel');
+
+    const externalLinkBtn = document.getElementById('externalLinkBtn');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const btnGoVignettes = document.getElementById('btnGoVignettes');
+    const btnGoPinterest = document.getElementById('btnGoPinterest');
+    const btnGoCarrousel = document.getElementById('btnGoCarrousel');
+
+    function getSlideRoleLabel(slideNum) {
+        if (slideNum === 1) {
+            return '(Titre)';
+        }
+        if (slideNum === 2) {
+            return '(Lead)';
+        }
+        return '(Contenu)';
+    }
+
+    function formatSlidePanelTitle(slideNum, totalCount) {
+        const roleLabel = getSlideRoleLabel(slideNum);
+        return `<span>Slide <span class="slide-num">${slideNum}</span>/${totalCount}</span><span class="slide-role">${roleLabel}</span>`;
+    }
+
+    // Ouverture / fermeture du panneau Aide-mémoire
+    aideMemoireBtn.addEventListener('click', () => {
+        const isOpen = aideMemoirePanel.classList.toggle('is-visible');
+        aideMemoireBtn.classList.toggle('is-open', isOpen);
+        aideMemoireBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && aideMemoirePanel.classList.contains('is-visible')) {
+            aideMemoirePanel.classList.remove('is-visible');
+            aideMemoireBtn.classList.remove('is-open');
+            aideMemoireBtn.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    // Dynamic Text Formatter : italique (_..._), exposant (*...*) et indice (-...-)
+    const dynamicFormatterRules = [
+        { id: 'italic', regex: /_([^_]+)_/g, template: '<i>$1</i>' },
+        { id: 'superscript', regex: /\*([^*]+)\*/g, template: '<sup class="text-sup">$1</sup>' },
+        { id: 'subscript', regex: /(^|\s)-([^-]+)-(?=\s|$|[.,!?;:])/g, template: '$1<sub class="text-sub">$2</sub>' }
+    ];
+
+    function applyDynamicTextFormatter(rawText, rules = dynamicFormatterRules) {
+        if (!rawText) return '';
+        return rules.reduce((formatted, rule) => {
+            return formatted.replace(rule.regex, rule.template);
+        }, rawText);
+    }
+
+    function toggleMenu() {
+        const isOpen = menuOverlay.classList.toggle('open');
+        externalLinkBtn.classList.toggle('is-active', isOpen);
+    }
+
+    externalLinkBtn.addEventListener('click', toggleMenu);
+
+    if (btnGoVignettes) {
+        btnGoVignettes.addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+    }
+
+    if (btnGoPinterest) {
+        btnGoPinterest.addEventListener('click', () => {
+            window.location.href = 'pinterest.html';
+        });
+    }
+
+    if (btnGoCarrousel) {
+        btnGoCarrousel.addEventListener('click', () => {
+            menuOverlay.classList.remove('open');
+            externalLinkBtn.classList.remove('is-active');
+        });
+    }
+
+    // Fonction réutilisable d'exportation PNG d'une slide donnée
+    async function exportSingleSlide(previewContainer, slideIndex, totalSlides) {
+        if (typeof html2canvas === 'undefined') {
+            throw new Error("La librairie html2canvas.min.js est introuvable. Vérifiez sa présence dans le dossier de l'application.");
+        }
+
+        if (document.fonts) {
+            await document.fonts.ready;
+        }
+
+        previewContainer.style.borderRadius = '0px';
+
+        try {
+            const canvas = await html2canvas(previewContainer, {
+                useCORS: true,
+                scale: 2.15,
+                logging: false,
+                ignoreElements: (element) => {
+                    if (element.classList.contains('bg-image') && (!element.src || element.src === '' || window.getComputedStyle(element).display === 'none')) {
+                        return true;
+                    }
+                    return false;
+                }
+            });
+
+            previewContainer.style.borderRadius = '7px';
+
+            const link = document.createElement('a');
+            link.download = `carrousel-lapresse-slide-${slideIndex}-sur-${totalSlides}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (err) {
+            previewContainer.style.borderRadius = '7px';
+            throw err;
+        }
+    }
+
+    // Création et initialisation de la Slide 1 (conservée strictement intacte)
+    function createPrimarySlideWorkspace(slideIndex) {
+        const workspace = document.createElement('div');
+        workspace.className = 'slide-workspace';
+        workspace.dataset.slide = slideIndex;
+
+        workspace.innerHTML = `
+            <div class="controls">
+                <h3 class="slide-panel-title">${formatSlidePanelTitle(slideIndex, 1)}</h3>
+
+                <!-- Box 1 : Surtitre + Titre -->
+                <div class="field-group-box">
+                    <label for="surtitreInput-${slideIndex}">Surtitre :</label>
+                    <input type="text" id="surtitreInput-${slideIndex}" class="surtitre-input" placeholder="Ex: En direct">
+
+                    <div class="title-field-wrapper">
+                        <label for="textInput-${slideIndex}">Titre :</label>
+                        <textarea id="textInput-${slideIndex}" class="text-input" rows="3" placeholder="Entrez le titre ici..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Box 2 : Journaliste + Agence -->
+                <div class="field-group-box">
+                    <label for="journalisteInput-${slideIndex}">Journaliste :</label>
+                    <input type="text" id="journalisteInput-${slideIndex}" class="journaliste-input" placeholder="Ex: Prénom Nom">
+
+                    <label for="agenceInput-${slideIndex}">Agence :</label>
+                    <input type="text" id="agenceInput-${slideIndex}" class="agence-input" placeholder="Ex: La Presse">
+                </div>
+
+                <!-- Box 3 : Bas de vignettes + Crédits photo -->
+                <div class="field-group-box">
+                    <label for="basVignettesInput-${slideIndex}">Bas de vignettes :</label>
+                    <input type="text" id="basVignettesInput-${slideIndex}" class="bas-vignettes-input" placeholder="Ex: Légende ou note de bas de vignette">
+
+                    <label for="creditsPhotoInput-${slideIndex}">Crédits photo :</label>
+                    <input type="text" id="creditsPhotoInput-${slideIndex}" class="credits-photo-input" placeholder="Ex: Photo La Presse">
+                </div>
+
+                <!-- Box 4 : Image de fond + Zoom -->
+                <div class="field-group-box">
+                    <label>Image de fond :</label>
+                    <label for="imageUpload-${slideIndex}" class="file-upload-btn">Choisir un fichier</label>
+                    <input type="file" id="imageUpload-${slideIndex}" class="image-upload" accept="image/jpeg, image/png, image/webp" style="display: none;">
+                    <div class="file-name-display"></div>
+
+                    <div class="zoom-controls-wrapper">
+                        <label for="zoomSlider-${slideIndex}">Zoom de l'image (<span class="zoom-value-display">100%</span>) :</label>
+                        <input type="range" id="zoomSlider-${slideIndex}" class="zoom-slider" min="10" max="250" value="100" step="1">
+                    </div>
+                </div>
+
+                <label>Enregistrer l'image :</label>
+                <button type="button" class="btn-export">Exporter</button>
+            </div>
+
+            <div class="preview-container">
+                <img class="bg-image" alt="Fond">
+                <div class="slide-bottom-gradient"></div>
+                <div class="text-box">
+                    <span class="surtitre-output"></span>
+                    <div class="title-lines-container"></div>
+                    <div class="credits-box">
+                        <div class="journaliste-output"></div>
+                        <div class="agence-output"></div>
+                    </div>
+                </div>
+                <div class="footer-meta-box">
+                    <div class="bas-vignettes-output"></div>
+                    <div class="credits-photo-output"></div>
+                </div>
+            </div>
+        `;
+
+        // Références internes à la slide 1
+        const surtitreInput = workspace.querySelector('.surtitre-input');
+        const surtitreOutput = workspace.querySelector('.surtitre-output');
+        const textInput = workspace.querySelector('.text-input');
+        const journalisteInput = workspace.querySelector('.journaliste-input');
+        const agenceInput = workspace.querySelector('.agence-input');
+        const basVignettesInput = workspace.querySelector('.bas-vignettes-input');
+        const creditsPhotoInput = workspace.querySelector('.credits-photo-input');
+        const creditsBox = workspace.querySelector('.credits-box');
+        const journalisteOutput = workspace.querySelector('.journaliste-output');
+        const agenceOutput = workspace.querySelector('.agence-output');
+        const footerMetaBox = workspace.querySelector('.footer-meta-box');
+        const basVignettesOutput = workspace.querySelector('.bas-vignettes-output');
+        const creditsPhotoOutput = workspace.querySelector('.credits-photo-output');
+        const imageUpload = workspace.querySelector('.image-upload');
+        const fileNameDisplay = workspace.querySelector('.file-name-display');
+        const zoomSlider = workspace.querySelector('.zoom-slider');
+        const zoomValueDisplay = workspace.querySelector('.zoom-value-display');
+        const downloadBtn = workspace.querySelector('.btn-export');
+        const previewContainer = workspace.querySelector('.preview-container');
+        const bgImage = workspace.querySelector('.bg-image');
+        const titleLinesContainer = workspace.querySelector('.title-lines-container');
+
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let currentX = 0, currentY = 0;
+        let zoomLevel = 1;
+
+        function applyImageTransform() {
+            bgImage.style.transform = `translate(-50%, -50%) translate(${currentX}px, ${currentY}px) scale(${zoomLevel})`;
+        }
+
+        function updateText() {
+            const surtitreText = surtitreInput.value.replace(/'/g, '’');
+            if (surtitreText.trim() !== "") {
+                surtitreOutput.style.display = "inline-block";
+                surtitreOutput.innerHTML = applyDynamicTextFormatter(surtitreText);
+            } else {
+                surtitreOutput.style.display = "none";
+            }
+
+            const titleText = textInput.value.replace(/'/g, '’');
+            titleLinesContainer.innerHTML = '';
+
+            if (titleText.trim() !== "") {
+                const lines = titleText.split('\n');
+
+                lines.forEach((line, index) => {
+                    const pDiv = document.createElement('div');
+                    pDiv.className = 'title-paragraph';
+
+                    const lineSpan = document.createElement('span');
+                    lineSpan.className = 'title-line';
+
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'title-text';
+
+                    const formattedLine = applyDynamicTextFormatter(line);
+
+                    if (index === lines.length - 1) {
+                        textSpan.innerHTML = formattedLine;
+                        const cursorSpan = document.createElement('span');
+                        cursorSpan.className = 'cursor-l';
+                        cursorSpan.textContent = 'l';
+                        textSpan.appendChild(cursorSpan);
+                    } else {
+                        textSpan.innerHTML = formattedLine;
+                    }
+
+                    lineSpan.appendChild(textSpan);
+                    pDiv.appendChild(lineSpan);
+                    titleLinesContainer.appendChild(pDiv);
+                });
+            }
+
+            // Mise à jour Journaliste et Agence
+            const journalisteText = journalisteInput.value.replace(/'/g, '’');
+            const agenceText = agenceInput.value.replace(/'/g, '’');
+            const hasJournaliste = journalisteText.trim() !== "";
+            const hasAgence = agenceText.trim() !== "";
+
+            if (hasJournaliste) {
+                journalisteOutput.style.display = "block";
+                journalisteOutput.innerHTML = applyDynamicTextFormatter(journalisteText);
+            } else {
+                journalisteOutput.style.display = "none";
+                journalisteOutput.innerHTML = "";
+            }
+
+            if (hasAgence) {
+                agenceOutput.style.display = "block";
+                agenceOutput.innerHTML = applyDynamicTextFormatter(agenceText);
+            } else {
+                agenceOutput.style.display = "none";
+                agenceOutput.innerHTML = "";
+            }
+
+            creditsBox.style.display = (hasJournaliste || hasAgence) ? "block" : "none";
+
+            // Mise à jour Bas de vignettes et Crédits photo
+            const basVignettesText = basVignettesInput.value.replace(/'/g, '’');
+            const creditsPhotoText = creditsPhotoInput.value.replace(/'/g, '’');
+            const hasBasVignettes = basVignettesText.trim() !== "";
+            const hasCreditsPhoto = creditsPhotoText.trim() !== "";
+
+            if (hasBasVignettes) {
+                basVignettesOutput.style.display = "block";
+                basVignettesOutput.innerHTML = applyDynamicTextFormatter(basVignettesText);
+            } else {
+                basVignettesOutput.style.display = "none";
+                basVignettesOutput.innerHTML = "";
+            }
+
+            if (hasCreditsPhoto) {
+                creditsPhotoOutput.style.display = "block";
+                creditsPhotoOutput.innerHTML = applyDynamicTextFormatter(creditsPhotoText);
+            } else {
+                creditsPhotoOutput.style.display = "none";
+                creditsPhotoOutput.innerHTML = "";
+            }
+
+            footerMetaBox.style.display = (hasBasVignettes || hasCreditsPhoto) ? "flex" : "none";
+        }
+
+        textInput.addEventListener('input', updateText);
+        surtitreInput.addEventListener('input', updateText);
+        journalisteInput.addEventListener('input', updateText);
+        agenceInput.addEventListener('input', updateText);
+        basVignettesInput.addEventListener('input', updateText);
+        creditsPhotoInput.addEventListener('input', updateText);
+
+        zoomSlider.addEventListener('input', () => {
+            zoomLevel = zoomSlider.value / 100;
+            zoomValueDisplay.textContent = `${zoomSlider.value}%`;
+            applyImageTransform();
+        });
+
+        imageUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileNameDisplay.textContent = file.name;
+                previewContainer.style.backgroundColor = '#f15fdb';
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    bgImage.src = ev.target.result;
+                    bgImage.style.display = 'block';
+                    currentX = 0;
+                    currentY = 0;
+                    zoomLevel = 1;
+                    zoomSlider.value = 100;
+                    zoomValueDisplay.textContent = '100%';
+                    applyImageTransform();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                fileNameDisplay.textContent = '';
+                bgImage.removeAttribute('src');
+                bgImage.style.display = 'none';
+                previewContainer.style.backgroundColor = '#969ca4';
+            }
+        });
+
+        bgImage.addEventListener('mousedown', (e) => {
+            if (bgImage.style.display === 'none' || !bgImage.getAttribute('src')) return;
+            isDragging = true;
+            startX = e.clientX - currentX;
+            startY = e.clientY - currentY;
+            e.preventDefault();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            currentX = e.clientX - startX;
+            currentY = e.clientY - startY;
+            applyImageTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Export PNG individuel pour cette slide
+        downloadBtn.addEventListener('click', async () => {
+            const totalSlides = parseInt(slideCountSelect.value, 10);
+            try {
+                await exportSingleSlide(previewContainer, slideIndex, totalSlides);
+            } catch (err) {
+                console.error("Erreur d'exportation html2canvas :", err);
+                alert("L'exportation a échoué avec le message suivant :\n\n" + err.message);
+            }
+        });
+
+        return workspace;
+    }
+
+    // Création et initialisation des Slides 2 à 6 (interface dédiée)
+    function createSecondarySlideWorkspace(slideIndex) {
+        const workspace = document.createElement('div');
+        workspace.className = 'slide-workspace is-secondary-workspace';
+        workspace.dataset.slide = slideIndex;
+
+        workspace.innerHTML = `
+            <div class="controls controls-secondary">
+                <h3 class="slide-panel-title">${formatSlidePanelTitle(slideIndex, 1)}</h3>
+
+                <!-- Box 1 : Coloration -->
+                <div class="field-group-box">
+                    <label for="colorationSelect-${slideIndex}">Coloration :</label>
+                    <select id="colorationSelect-${slideIndex}" class="coloration-select">
+                        <option value="blanc" selected>Blanc</option>
+                        <option value="noir">Noir</option>
+                    </select>
+                </div>
+
+                <!-- Box 2 : Image de fond + Zoom -->
+                <div class="field-group-box">
+                    <label>Image de fond :</label>
+                    <label for="imageUpload-${slideIndex}" class="file-upload-btn">Choisir un fichier</label>
+                    <input type="file" id="imageUpload-${slideIndex}" class="image-upload" accept="image/jpeg, image/png, image/webp" style="display: none;">
+                    <div class="file-name-display"></div>
+
+                    <div class="zoom-controls-wrapper">
+                        <label for="zoomSlider-${slideIndex}">Zoom de l'image (<span class="zoom-value-display">100%</span>) :</label>
+                        <input type="range" id="zoomSlider-${slideIndex}" class="zoom-slider" min="10" max="250" value="100" step="1">
+                    </div>
+                </div>
+
+                <!-- Box 3 : Lead -->
+                <div class="field-group-box">
+                    <label for="leadInput-${slideIndex}">Lead :</label>
+                    <textarea id="leadInput-${slideIndex}" class="lead-input" rows="5" placeholder="Entrez le lead ici..."></textarea>
+                </div>
+
+                <!-- Box 4 : Bas de vignettes + Crédits photo -->
+                <div class="field-group-box">
+                    <label for="basVignettesInput-${slideIndex}">Bas de vignettes :</label>
+                    <input type="text" id="basVignettesInput-${slideIndex}" class="bas-vignettes-input" placeholder="Ex: Légende ou note de bas de vignette">
+
+                    <label for="creditsPhotoInput-${slideIndex}">Crédits photo :</label>
+                    <input type="text" id="creditsPhotoInput-${slideIndex}" class="credits-photo-input" placeholder="Ex: Photo La Presse">
+                </div>
+
+                <label>Enregistrer l'image :</label>
+                <button type="button" class="btn-export">Exporter</button>
+            </div>
+
+            <div class="preview-container is-secondary-slide theme-blanc">
+                <div class="secondary-image-frame">
+                    <img class="bg-image" alt="Fond">
+                </div>
+                <div class="secondary-lead-box">
+                    <div class="lead-output"></div>
+                </div>
+                <div class="footer-meta-box">
+                    <div class="bas-vignettes-output"></div>
+                    <div class="credits-photo-output"></div>
+                </div>
+            </div>
+        `;
+
+        // Références internes à cette slide secondaire
+        const colorationSelect = workspace.querySelector('.coloration-select');
+        const leadInput = workspace.querySelector('.lead-input');
+        const leadOutput = workspace.querySelector('.lead-output');
+        const basVignettesInput = workspace.querySelector('.bas-vignettes-input');
+        const creditsPhotoInput = workspace.querySelector('.credits-photo-input');
+        const footerMetaBox = workspace.querySelector('.footer-meta-box');
+        const basVignettesOutput = workspace.querySelector('.bas-vignettes-output');
+        const creditsPhotoOutput = workspace.querySelector('.credits-photo-output');
+        const imageUpload = workspace.querySelector('.image-upload');
+        const fileNameDisplay = workspace.querySelector('.file-name-display');
+        const zoomSlider = workspace.querySelector('.zoom-slider');
+        const zoomValueDisplay = workspace.querySelector('.zoom-value-display');
+        const downloadBtn = workspace.querySelector('.btn-export');
+        const previewContainer = workspace.querySelector('.preview-container');
+        const imageFrame = workspace.querySelector('.secondary-image-frame');
+        const bgImage = workspace.querySelector('.bg-image');
+
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let currentX = 0, currentY = 0;
+        let zoomLevel = 1;
+
+        function applyImageTransform() {
+            bgImage.style.transform = `translate(-50%, -50%) translate(${currentX}px, ${currentY}px) scale(${zoomLevel})`;
+        }
+
+        function updateColoration() {
+            const isNoir = colorationSelect.value === 'noir';
+            previewContainer.classList.toggle('theme-noir', isNoir);
+            previewContainer.classList.toggle('theme-blanc', !isNoir);
+        }
+
+        function updateText() {
+            // Mise à jour Lead (avec sauts de ligne manuels et formatage dynamique)
+            const leadText = leadInput.value.replace(/'/g, '’');
+            if (leadText.trim() !== "") {
+                const formattedLines = leadText
+                    .split('\n')
+                    .map((line) => applyDynamicTextFormatter(line))
+                    .join('<br>');
+                leadOutput.innerHTML = formattedLines;
+                leadOutput.style.display = "block";
+            } else {
+                leadOutput.innerHTML = "";
+                leadOutput.style.display = "none";
+            }
+
+            // Mise à jour Bas de vignettes et Crédits photo
+            const basVignettesText = basVignettesInput.value.replace(/'/g, '’');
+            const creditsPhotoText = creditsPhotoInput.value.replace(/'/g, '’');
+            const hasBasVignettes = basVignettesText.trim() !== "";
+            const hasCreditsPhoto = creditsPhotoText.trim() !== "";
+
+            if (hasBasVignettes) {
+                basVignettesOutput.style.display = "block";
+                basVignettesOutput.innerHTML = applyDynamicTextFormatter(basVignettesText);
+            } else {
+                basVignettesOutput.style.display = "none";
+                basVignettesOutput.innerHTML = "";
+            }
+
+            if (hasCreditsPhoto) {
+                creditsPhotoOutput.style.display = "block";
+                creditsPhotoOutput.innerHTML = applyDynamicTextFormatter(creditsPhotoText);
+            } else {
+                creditsPhotoOutput.style.display = "none";
+                creditsPhotoOutput.innerHTML = "";
+            }
+
+            footerMetaBox.style.display = (hasBasVignettes || hasCreditsPhoto) ? "flex" : "none";
+        }
+
+        colorationSelect.addEventListener('change', updateColoration);
+        leadInput.addEventListener('input', updateText);
+        basVignettesInput.addEventListener('input', updateText);
+        creditsPhotoInput.addEventListener('input', updateText);
+
+        zoomSlider.addEventListener('input', () => {
+            zoomLevel = zoomSlider.value / 100;
+            zoomValueDisplay.textContent = `${zoomSlider.value}%`;
+            applyImageTransform();
+        });
+
+        imageUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileNameDisplay.textContent = file.name;
+                imageFrame.style.backgroundColor = '#f15fdb';
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    bgImage.src = ev.target.result;
+                    bgImage.style.display = 'block';
+                    currentX = 0;
+                    currentY = 0;
+                    zoomLevel = 1;
+                    zoomSlider.value = 100;
+                    zoomValueDisplay.textContent = '100%';
+                    applyImageTransform();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                fileNameDisplay.textContent = '';
+                bgImage.removeAttribute('src');
+                bgImage.style.display = 'none';
+                imageFrame.style.backgroundColor = '#969ca4';
+            }
+        });
+
+        bgImage.addEventListener('mousedown', (e) => {
+            if (bgImage.style.display === 'none' || !bgImage.getAttribute('src')) return;
+            isDragging = true;
+            startX = e.clientX - currentX;
+            startY = e.clientY - currentY;
+            e.preventDefault();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            currentX = e.clientX - startX;
+            currentY = e.clientY - startY;
+            applyImageTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Export PNG individuel pour cette slide
+        downloadBtn.addEventListener('click', async () => {
+            const totalSlides = parseInt(slideCountSelect.value, 10);
+            try {
+                await exportSingleSlide(previewContainer, slideIndex, totalSlides);
+            } catch (err) {
+                console.error("Erreur d'exportation html2canvas :", err);
+                alert("L'exportation a échoué avec le message suivant :\n\n" + err.message);
+            }
+        });
+
+        updateColoration();
+        return workspace;
+    }
+
+    function createSlideWorkspace(slideIndex) {
+        if (slideIndex === 1) {
+            return createPrimarySlideWorkspace(slideIndex);
+        }
+        return createSecondarySlideWorkspace(slideIndex);
+    }
+
+    // Génère les 6 slides au chargement
+    const allWorkspaces = [];
+    for (let i = 1; i <= MAX_SLIDES; i++) {
+        const ws = createSlideWorkspace(i);
+        allWorkspaces.push(ws);
+        slidesList.appendChild(ws);
+    }
+
+    // Met à jour l'affichage des slides ET la numérotation "Slide X/Y" + rôle dans les panneaux
+    function updateVisibleSlides() {
+        const count = parseInt(slideCountSelect.value, 10);
+        allWorkspaces.forEach((ws, idx) => {
+            const slideNum = idx + 1;
+            ws.classList.toggle('is-hidden', idx >= count);
+            const panelTitle = ws.querySelector('.slide-panel-title');
+            if (panelTitle) {
+                panelTitle.innerHTML = formatSlidePanelTitle(slideNum, count);
+            }
+        });
+    }
+
+    // Exportation séquentielle de toutes les slides actives
+    exportAllBtn.addEventListener('click', async () => {
+        const count = parseInt(slideCountSelect.value, 10);
+        const originalLabel = exportAllBtn.textContent;
+        exportAllBtn.disabled = true;
+
+        try {
+            for (let i = 0; i < count; i++) {
+                const slideNum = i + 1;
+                exportAllBtn.textContent = `Exportation ${slideNum}/${count}...`;
+                const previewContainer = allWorkspaces[i].querySelector('.preview-container');
+                await exportSingleSlide(previewContainer, slideNum, count);
+                // Courte pause pour laisser le navigateur déclencher chaque téléchargement proprement
+                if (i < count - 1) {
+                    await new Promise(resolve => setTimeout(resolve, 350));
+                }
+            }
+        } catch (err) {
+            console.error("Erreur lors de l'exportation globale :", err);
+            alert("L'exportation a échoué avec le message suivant :\n\n" + err.message);
+        } finally {
+            exportAllBtn.disabled = false;
+            exportAllBtn.textContent = originalLabel;
+        }
+    });
+
+    slideCountSelect.addEventListener('change', updateVisibleSlides);
+
+    // Initialisation à 1 slide visible
+    updateVisibleSlides();
+</script>
+</body>
+</html>

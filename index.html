@@ -15,6 +15,13 @@
             font-weight: 900;
             font-style: normal;
         }
+
+        @font-face {
+            font-family: 'Verlag-MidBold';
+            src: url('Verlag Bold.otf') format('opentype');
+            font-weight: bold;
+            font-style: normal;
+        }
         
         @font-face {
             font-family: 'Sentinel-Bold';
@@ -145,7 +152,7 @@
 
         .menu-divider {
             width: 100%;
-            height: 2px;
+            height: 1px;
             background-color: #FFFFFF;
             opacity: 0.5;
             border: none;
@@ -216,9 +223,10 @@
         }
 
         .divider {
-            width: 980px;
-            height: 2px;
-            background-color: #e0e0e0;
+            width: 938px;
+            max-width: 100%;
+            height: 1px;
+            background-color: #c7c7c7;
             border: none;
         }
 
@@ -242,10 +250,45 @@
             color: #111;
             padding-bottom: 10px;
             margin-bottom: 15px;
-            border-bottom: 2px solid #e0e0e0;
+            border-bottom: 1px solid #e0e0e0;
         }
 
-        /* NOUVEAU DESIGN ÉQUILIBRÉ DU SÉLECTEUR DE STYLE */
+        .title-field-wrapper {
+            position: relative;
+        }
+
+.title-reminder-popup {
+    display: none;
+    position: relative;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20;
+}
+
+.title-reminder-popup.is-visible {
+    display: flex;
+}
+
+.title-reminder-card {
+    padding: 10px 12px;
+    background-color: #f0f1f3;
+    color: #464646;
+    border-left: 4px solid #E1001A;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.22);
+}
+
+.title-reminder-card strong {
+    color: #E1001A;
+}
+
+
+
+        /* SÉLECTEUR DE STYLE ÉQUILIBRÉ */
         .style-toggle-container {
             display: flex;
             gap: 10px;
@@ -342,17 +385,6 @@
             word-break: break-all;
         }
 
-        .instruction-note {
-            margin-top: 10px;
-            font-size: 12px;
-            color: #666666;
-            line-height: 1.4;
-            background: #f8f9fa;
-            padding: 8px 10px;
-            border-radius: 4px;
-            border-left: 3px solid #E1001A;
-        }
-
         .btn-export {
             margin-top: 15px;
             width: 100%;
@@ -382,6 +414,7 @@
             overflow: hidden; 
             box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
             border-radius: 7px;
+            cursor: move;
             transition: background-color 0.3s ease, width 0.3s ease, height 0.3s ease;
         }
 
@@ -403,13 +436,82 @@
             max-width: none;
             max-height: none;
             display: none; 
-            cursor: grab;
+            cursor: move;
             user-select: none;
             transform-origin: center center;
         }
 
         #bg-image:active {
             cursor: grabbing;
+        }
+
+        /* ========================================================= */
+        /* ÉLÉMENTS SPÉCIFIQUES AU MODE PODCAST (YOUTUBE UNIQUEMENT) */
+        /* ========================================================= */
+        #podcast-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: none;
+            pointer-events: none;
+        }
+
+        #podcast-cover {
+            position: absolute;
+            top: calc(50% - 8px);
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 340px;
+            height: 340px;
+            border-radius: 30px;
+            background-color: #b8bec6;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            z-index: 7;
+            display: none;
+            pointer-events: none;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .podcast-wave {
+            position: absolute;
+            top: calc(50% - 8px);
+            transform: translateY(-50%);
+            width: 207px;
+            height: auto;
+            max-height: 390px;
+            opacity: 0.25;
+            z-index: 6;
+            display: none;
+            pointer-events: none;
+        }
+
+        #podcast-wave-left {
+            right: calc(50% + 168px);
+        }
+
+        #podcast-wave-right {
+            left: calc(50% + 168px);
+        }
+
+        .preview-container.youtube.mode-podcast #bg-image {
+            display: none !important;
+        }
+
+        .preview-container.youtube.mode-podcast #podcast-bg.has-image {
+            display: block;
+        }
+
+        .preview-container.youtube.mode-podcast #podcast-cover {
+            display: block;
+        }
+
+        .preview-container.youtube.mode-podcast .podcast-wave {
+            display: block;
         }
 
         /* Dégradé spécifique au format YouTube */
@@ -419,7 +521,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0) 60%);
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.70) 0%, rgba(0, 0, 0, 0) 65%);
             z-index: 5;
             display: none;
             pointer-events: none;
@@ -427,6 +529,11 @@
 
         .preview-container.youtube .youtube-gradient {
             display: block;
+        }
+
+        .preview-container.youtube.mode-podcast .youtube-gradient {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: 8;
         }
         
         #logo { 
@@ -441,7 +548,6 @@
             pointer-events: none;
         }
 
-        /* Affichage du logo uniquement sur YouTube et Instagram */
         .preview-container.youtube #logo {
             display: block;
             top: 25px;
@@ -501,7 +607,7 @@
         }
 
         .preview-container.tiktok #surtitre-output {
-            margin-bottom: 15px;
+            margin-bottom: 10px;
         }
 
         .preview-container.appli #surtitre-output,
@@ -510,11 +616,13 @@
         }
 
         .preview-container.youtube #surtitre-output {
-            font-size: 36px;
+            font-family: 'Verlag-MidBold', 'Verlag', sans-serif;
+            font-weight: bold;
+            font-size: 24px;
             text-transform: uppercase;
             background-color: transparent;
             padding: 0;
-            margin-bottom: 8px;
+            margin-bottom: 9px;
             letter-spacing: 0.02em;
             text-shadow: none;
         }
@@ -538,7 +646,7 @@
             letter-spacing: -0.03em;
             color: #000000;
             background-color: #FFFFFF;
-            padding: 17px 14px;
+            padding: 12px 14px;
             display: inline;
             box-decoration-break: clone;
             -webkit-box-decoration-break: clone;
@@ -563,7 +671,7 @@
             font-family: 'Verlag-Bold', 'Verlag', sans-serif;
             font-weight: 900;
             font-size: 68px;
-            line-height: 72px;
+            line-height: 64px;
             color: #FFFFFF;
             background-color: transparent;
             padding: 0;
@@ -584,14 +692,14 @@
         .preview-container.tiktok.mode-chronique .title-line {
             color: #FFFFFF;
             background-color: #000000;
-            padding: 14.5px 14px;
+            padding: 13px 14px;
         }
 
         .preview-container.appli.mode-chronique .title-line,
         .preview-container.instagram.mode-chronique .title-line {
             color: #FFFFFF;
             background-color: #000000;
-            padding: 5.5px 5.5px;
+            padding: 4px 5.5px;
         }
 
         .preview-container.youtube .cursor-l {
@@ -616,6 +724,27 @@
             -webkit-transform: skewX(-14deg);
             transform-origin: center bottom;
             padding-right: 0.15em;
+        }
+
+        /* Exposant (*texte*) et Indice (-texte-) via Dynamic Text Formatter */
+        .title-line sup.text-sup,
+        .title-line sub.text-sub,
+        #surtitre-output sup.text-sup,
+        #surtitre-output sub.text-sub {
+            font-size: 0.58em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+
+        .title-line sup.text-sup,
+        #surtitre-output sup.text-sup {
+            top: -0.45em;
+        }
+
+        .title-line sub.text-sub,
+        #surtitre-output sub.text-sub {
+            bottom: -0.22em;
         }
     </style>
 </head>
@@ -659,8 +788,8 @@
             <div class="controls">
                 <h3>Paramètres</h3>
 
-                <!-- Sélecteur de style : Régulier / Chronique -->
-                <div class="style-toggle-container">
+                <!-- Sélecteur de style : Régulier / Chronique (masqué sur YouTube) -->
+                <div class="style-toggle-container" id="styleToggleContainer">
                     <label class="style-toggle-label">
                         <input type="radio" name="styleMode" value="regulier" checked>
                         <span>Régulier</span>
@@ -670,27 +799,44 @@
                         <span>Chronique</span>
                     </label>
                 </div>
+
+                <!-- Sélecteur de style YouTube : Régulier / Podcast (visible uniquement sur YouTube) -->
+                <div class="style-toggle-container" id="youtubeStyleToggleContainer" style="display: none;">
+                    <label class="style-toggle-label">
+                        <input type="radio" name="youtubeStyleMode" value="regulier" checked>
+                        <span>Régulier</span>
+                    </label>
+                    <label class="style-toggle-label">
+                        <input type="radio" name="youtubeStyleMode" value="podcast">
+                        <span>Podcast</span>
+                    </label>
+                </div>
                 
                 <label for="surtitreInput">Surtitre :</label>
                 <input type="text" id="surtitreInput" placeholder="Ex: En direct">
 
-                <label for="textInput">Titre :</label>
-                <textarea id="textInput" rows="3" placeholder="Entrez le titre ici..."></textarea>
-
-                <div class="instruction-note">
-                    <strong>Astuce | </strong> Pour utiliser l'italique, balisez le texte de deux astérisques comme ceci : <code>*texte*</code>.
-                </div>
+<div class="title-field-wrapper">
+    <label for="textInput">Titre :</label>
+    <textarea id="textInput" rows="3" placeholder="Entrez le titre ici..."></textarea>
+    <div class="title-reminder-popup" id="titleReminderPopup" role="alert">
+        <div class="title-reminder-card">
+            <strong>Rappel :</strong> insérez impérativement vos sauts<br/>de ligne à la main
+        </div>
+        <div class="title-reminder-card">
+            <strong>Balises :&nbsp;&nbsp;</strong> italique<span style="color:#E1001A"> _</span>&nbsp;&nbsp; exposant<span style="color:#E1001A"> *</span>&nbsp;&nbsp; indice<span style="color:#E1001A"> –</span>
+        </div>
+    </div>
+</div>
 
                 <label>Image de fond :</label>
                 <label for="imageUpload" class="file-upload-btn">Choisir un fichier</label>
                 <input type="file" id="imageUpload" accept="image/jpeg, image/png, image/webp" style="display: none;">
                 <div class="file-name-display" id="fileNameDisplay"></div>
 
-                <label for="zoomSlider">Zoom de l'image (<span id="zoomValueDisplay">100%</span>) :</label>
-                <input type="range" id="zoomSlider" min="10" max="250" value="100" step="1">
-
-                <div class="instruction-note">
-                    <strong>Astuce | </strong> Ajustez le zoom (avant ou arrière) et glissez l'image dans le cadre pour la repositionner.
+                <!-- Bloc Zoom (masqué en mode YouTube Podcast) -->
+                <div id="zoomControlsWrapper">
+                    <label for="zoomSlider">Zoom de l'image (<span id="zoomValueDisplay">100%</span>) :</label>
+                    <input type="range" id="zoomSlider" min="10" max="250" value="100" step="1">
                 </div>
 
                 <label>Enregistrer l'image :</label>
@@ -698,8 +844,12 @@
             </div>
 
             <div class="preview-container appli" id="previewContainer">
-                <div class="youtube-gradient"></div>
+                <div id="podcast-bg"></div>
                 <img id="bg-image" alt="Fond">
+                <img id="podcast-wave-left" class="podcast-wave" src="images/wave_left.svg" alt="Onde gauche">
+                <div id="podcast-cover"></div>
+                <img id="podcast-wave-right" class="podcast-wave" src="images/wave_right.svg" alt="Onde droite">
+                <div class="youtube-gradient"></div>
                 <img id="logo" src="images/logo.png" alt="Logo">
                 
                 <div class="text-box" id="output-container">
@@ -713,7 +863,10 @@
 <script>
     const imageUpload = document.getElementById('imageUpload');
     const bgImage = document.getElementById('bg-image');
+    const podcastBg = document.getElementById('podcast-bg');
+    const podcastCover = document.getElementById('podcast-cover');
     const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const zoomControlsWrapper = document.getElementById('zoomControlsWrapper');
     const zoomSlider = document.getElementById('zoomSlider');
     const zoomValueDisplay = document.getElementById('zoomValueDisplay');
     const surtitreInput = document.getElementById('surtitreInput');
@@ -724,6 +877,12 @@
     const previewContainer = document.getElementById('previewContainer');
     const tabButtons = document.querySelectorAll('.tab-btn');
     const styleRadios = document.querySelectorAll('input[name="styleMode"]');
+    const styleToggleContainer = document.getElementById('styleToggleContainer');
+    const youtubeStyleRadios = document.querySelectorAll('input[name="youtubeStyleMode"]');
+    const youtubeStyleToggleContainer = document.getElementById('youtubeStyleToggleContainer');
+
+    const titleReminderPopup = document.getElementById('titleReminderPopup');
+    const closeTitleReminderBtn = document.getElementById('closeTitleReminderBtn');
 
     const externalLinkBtn = document.getElementById('externalLinkBtn');
     const menuOverlay = document.getElementById('menuOverlay');
@@ -735,8 +894,123 @@
     let startX = 0, startY = 0;
     let currentX = 0, currentY = 0;
     let zoomLevel = 1;
+    let reminderDismissedForCurrentSession = false;
 
-    // Gestion du bascule de style (Régulier / Chronique)
+    // Dynamic Text Formatter : italique (_..._), exposant (*...*) et indice (-...-)
+    const dynamicFormatterRules = [
+        { id: 'italic', regex: /_([^_]+)_/g, template: '<i>$1</i>' },
+        { id: 'superscript', regex: /\*([^*]+)\*/g, template: '<sup class="text-sup">$1</sup>' },
+        { id: 'subscript', regex: /(^|\s)-([^-]+)-(?=\s|$|[.,!?;:])/g, template: '$1<sub class="text-sub">$2</sub>' }
+    ];
+
+    function applyDynamicTextFormatter(rawText, rules = dynamicFormatterRules) {
+        if (!rawText) return '';
+        return rules.reduce((formatted, rule) => {
+            return formatted.replace(rule.regex, rule.template);
+        }, rawText);
+    }
+
+    function toggleTitleReminder(forceShow = false) {
+        if (!titleReminderPopup || reminderDismissedForCurrentSession) return;
+        const val = textInput.value;
+        const hasManualBreak = val.includes('\n');
+        const isLongWithoutBreak = val.trim().length >= 35 && !hasManualBreak;
+
+        if (forceShow || isLongWithoutBreak) {
+            titleReminderPopup.classList.add('is-visible');
+        } else if (hasManualBreak) {
+            titleReminderPopup.classList.remove('is-visible');
+        }
+    }
+
+    textInput.addEventListener('focus', () => {
+        toggleTitleReminder(true);
+    });
+
+    textInput.addEventListener('input', () => {
+        toggleTitleReminder(false);
+        updateText();
+    });
+
+    if (closeTitleReminderBtn) {
+        closeTitleReminderBtn.addEventListener('click', () => {
+            titleReminderPopup.classList.remove('is-visible');
+            reminderDismissedForCurrentSession = true;
+        });
+    }
+
+    // Affiche ou masque les contrôles selon le format et le mode actif
+    function updateControlsVisibility() {
+        const isYoutube = previewContainer.classList.contains('youtube');
+        const isPodcast = previewContainer.classList.contains('mode-podcast');
+
+        if (isYoutube) {
+            styleToggleContainer.style.display = 'none';
+            youtubeStyleToggleContainer.style.display = 'flex';
+        } else {
+            styleToggleContainer.style.display = 'flex';
+            youtubeStyleToggleContainer.style.display = 'none';
+        }
+
+        // Retirer le zoom uniquement pour YouTube + Podcast
+        zoomControlsWrapper.style.display = (isYoutube && isPodcast) ? 'none' : 'block';
+    }
+
+    // Pipette 4 couleurs (1 par quadrant) légèrement pâlie + dégradé fluide
+    function applyPodcastFourColorBackground(imgSrc) {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const size = 40;
+            canvas.width = size;
+            canvas.height = size;
+            ctx.drawImage(img, 0, 0, size, size);
+
+            const half = size / 2;
+            const quadrants = [
+                { x: 0, y: 0 },       // Haut-gauche
+                { x: half, y: 0 },    // Haut-droite
+                { x: 0, y: half },    // Bas-gauche
+                { x: half, y: half }  // Bas-droite
+            ];
+
+            // Éclaircit légèrement chaque composante vers le blanc (25 %)
+            const lighten = (val) => Math.round(val + (255 - val) * 0.25);
+
+            const colors = quadrants.map(q => {
+                const data = ctx.getImageData(q.x, q.y, half, half).data;
+                let r = 0, g = 0, b = 0, count = 0;
+                for (let i = 0; i < data.length; i += 4) {
+                    r += data[i];
+                    g += data[i + 1];
+                    b += data[i + 2];
+                    count++;
+                }
+                return {
+                    r: lighten(r / count),
+                    g: lighten(g / count),
+                    b: lighten(b / count)
+                };
+            });
+
+            const [c1, c2, c3, c4] = colors;
+            const rgba = (c, a) => `rgba(${c.r}, ${c.g}, ${c.b}, ${a})`;
+
+            podcastBg.style.backgroundColor = rgba(c1, 1);
+            podcastBg.style.backgroundImage = [
+                `radial-gradient(circle at 0% 0%, ${rgba(c1, 0.9)} 0%, ${rgba(c1, 0)} 65%)`,
+                `radial-gradient(circle at 100% 0%, ${rgba(c2, 0.9)} 0%, ${rgba(c2, 0)} 65%)`,
+                `radial-gradient(circle at 0% 100%, ${rgba(c3, 0.9)} 0%, ${rgba(c3, 0)} 65%)`,
+                `radial-gradient(circle at 100% 100%, ${rgba(c4, 0.9)} 0%, ${rgba(c4, 0)} 65%)`,
+                `linear-gradient(135deg, ${rgba(c1, 1)} 0%, ${rgba(c2, 1)} 35%, ${rgba(c3, 1)} 68%, ${rgba(c4, 1)} 100%)`
+            ].join(', ');
+            podcastBg.classList.add('has-image');
+        };
+        img.src = imgSrc;
+    }
+
+    // Gestion de la bascule de style (Régulier / Chronique)
     styleRadios.forEach(radio => {
         radio.addEventListener('change', (e) => {
             if (e.target.value === 'chronique') {
@@ -744,6 +1018,18 @@
             } else {
                 previewContainer.classList.remove('mode-chronique');
             }
+        });
+    });
+
+    // Gestion de la bascule de style YouTube (Régulier / Podcast)
+    youtubeStyleRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (e.target.value === 'podcast') {
+                previewContainer.classList.add('mode-podcast');
+            } else {
+                previewContainer.classList.remove('mode-podcast');
+            }
+            updateControlsVisibility();
         });
     });
 
@@ -783,9 +1069,14 @@
             button.classList.add('active');
 
             const isChronique = previewContainer.classList.contains('mode-chronique');
+            const isPodcast = previewContainer.classList.contains('mode-podcast');
             const format = button.getAttribute('data-format');
             
-            previewContainer.className = 'preview-container ' + format + (isChronique ? ' mode-chronique' : '');
+            previewContainer.className = 'preview-container ' + format
+                + (isChronique ? ' mode-chronique' : '')
+                + (isPodcast ? ' mode-podcast' : '');
+
+            updateControlsVisibility();
         });
     });
 
@@ -803,7 +1094,8 @@
 
             const reader = new FileReader();
             reader.onload = (e) => {
-                bgImage.src = e.target.result;
+                const dataUrl = e.target.result;
+                bgImage.src = dataUrl;
                 bgImage.style.display = 'block';
                 currentX = 0;
                 currentY = 0;
@@ -811,12 +1103,22 @@
                 zoomSlider.value = 100;
                 zoomValueDisplay.textContent = '100%';
                 applyImageTransform();
+
+                // Mise à jour du visuel et du fond 4 couleurs pour YouTube Podcast
+                podcastCover.style.backgroundImage = `url('${dataUrl}')`;
+                podcastCover.classList.add('has-image');
+                applyPodcastFourColorBackground(dataUrl);
             };
             reader.readAsDataURL(file);
         } else {
             fileNameDisplay.textContent = '';
             bgImage.removeAttribute('src');
             bgImage.style.display = 'none';
+            podcastCover.style.backgroundImage = '';
+            podcastCover.classList.remove('has-image');
+            podcastBg.style.backgroundImage = '';
+            podcastBg.style.backgroundColor = '';
+            podcastBg.classList.remove('has-image');
             previewContainer.style.backgroundColor = '#969ca4';
         }
     });
@@ -841,16 +1143,15 @@
     });
 
     function updateText() {
-        let surtitreText = surtitreInput.value.replace(/'/g, '’');
+        const surtitreText = surtitreInput.value.replace(/'/g, '’');
         if (surtitreText.trim() !== "") {
             surtitreOutput.style.display = "inline-block";
-            let parsedSurtitre = surtitreText.replace(/\*(.*?)\*/g, '<i>$1</i>');
-            surtitreOutput.innerHTML = parsedSurtitre;
+            surtitreOutput.innerHTML = applyDynamicTextFormatter(surtitreText);
         } else {
             surtitreOutput.style.display = "none";
         }
 
-        let titleText = textInput.value.replace(/'/g, '’');
+        const titleText = textInput.value.replace(/'/g, '’');
         
         const existingLines = outputContainer.querySelectorAll('.title-paragraph');
         existingLines.forEach(el => el.remove());
@@ -871,7 +1172,7 @@
             const textSpan = document.createElement('span');
             textSpan.className = 'title-text';
 
-            let formattedLine = line.replace(/\*(.*?)\*/g, '<i>$1</i>');
+            const formattedLine = applyDynamicTextFormatter(line);
 
             if (index === lines.length - 1) {
                 textSpan.innerHTML = formattedLine;
@@ -911,6 +1212,9 @@
                     if (element.id === 'bg-image' && (!element.src || element.src === '' || window.getComputedStyle(element).display === 'none')) {
                         return true;
                     }
+                    if (element.classList.contains('podcast-wave') && window.getComputedStyle(element).display === 'none') {
+                        return true;
+                    }
                     return false;
                 }
             });
@@ -935,8 +1239,8 @@
     });
 
     surtitreInput.addEventListener('input', updateText);
-    textInput.addEventListener('input', updateText);
 
+    updateControlsVisibility();
     updateText();
 </script>
 </body>
