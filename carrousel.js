@@ -17,7 +17,7 @@
 
     // Déclencheur console Poupoune
     window.BonjourPoupoune = function () {
-        console.log('%cBonjour ! Poupoune est prête pour tes bricolages JS, CSS, HTML et After Effects.', 'color: #E1001A; font-weight: bold; font-size: 13px;');
+        console.log('%cBonjour ! Poupoune est prête pour tes bricolages JS, jQuery, JSON, CSS, HTML, VS Code et After Effects.', 'color: #E1001A; font-weight: bold; font-size: 13px;');
     };
 
     // Liste ordonnée des modèles de canevas disponibles dans le dropdown
@@ -706,8 +706,8 @@
 
                 <label for="texte-image-pos-${slideIndex}">Positionnement :</label>
                 <select id="texte-image-pos-${slideIndex}" class="image-position-select">
-                    <option value="off" selected>Off</option>
-                    <option value="haut">Haut</option>
+                    <option value="off">Off</option>
+                    <option value="haut" selected>Haut</option>
                     <option value="bas">Bas</option>
                 </select>
 
