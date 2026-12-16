@@ -535,11 +535,56 @@
             margin-top: 0;
         }
 
+        /* Blocs texte progressifs dans le template Texte */
+        .field-group-box.texte-block-box.is-hidden {
+            display: none;
+        }
+
+        .btn-add-texte-block {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #FFFFFF;
+            color: #111111;
+            border: 1px solid #cccccc;
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: -3px auto 15px auto;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-add-texte-block:hover:not(:disabled) {
+            background-color: #f7f7f7;
+            border-color: #E1001A;
+            color: #E1001A;
+            transform: scale(1.08);
+        }
+
+        .btn-add-texte-block:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn-add-texte-block:disabled {
+            background-color: #e9e9e9;
+            color: #999999;
+            border-color: #dcdcdc;
+            cursor: not-allowed;
+            opacity: 0.65;
+            box-shadow: none;
+        }
+
         /* Boutons radio */
         .image-layout-radios {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 14px;
+            gap: 8px 14px;
             margin-bottom: 10px;
         }
 
@@ -643,7 +688,7 @@
             word-break: break-all;
         }
 
-        /* Colonne droite : Aperçu de la slide + Boutons Supprimer et Exporter sous la slide */
+        /* Colonne droite : Aperçu de la slide + Boutons Dupliquer, Supprimer et Exporter sous la slide */
         .slide-preview-column {
             display: flex;
             flex-direction: column;
@@ -654,26 +699,64 @@
         .slide-actions-row {
             margin-top: 30px;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 10px;
             width: 100%;
+            max-width: 558px;
         }
 
-        .btn-delete-slide {
-            width: 240px;
-            padding: 12px;
-            background-color: #FFFFFF;
-            color: #333333;
-            border: 1px solid #cccccc;
+        .btn-duplicate-slide,
+        .btn-delete-slide,
+        .btn-export {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 10px;
             border-radius: 4px;
             font-family: inherit;
             font-weight: bold;
             font-size: 14px;
-            line-height: normal;
+            line-height: 1.2;
             text-align: center;
             cursor: pointer;
             box-sizing: border-box;
+            white-space: nowrap;
+        }
+
+        .btn-duplicate-slide {
+            background-color: #FFFFFF;
+            color: #333333;
+            border: 1px solid #cccccc;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-duplicate-slide:hover:not(:disabled) {
+            background-color: #f8f8f8;
+            border-color: #111111;
+            color: #111111;
+        }
+
+        .btn-duplicate-slide:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .btn-duplicate-slide:disabled {
+            background-color: #f2f2f2;
+            color: #9e9e9e;
+            border-color: #dcdcdc;
+            cursor: not-allowed;
+            opacity: 0.65;
+            box-shadow: none;
+        }
+
+        .btn-delete-slide {
+            background-color: #FFFFFF;
+            color: #333333;
+            border: 1px solid #cccccc;
             box-shadow: 0 2px 6px rgba(0,0,0,0.1);
             transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
         }
@@ -698,19 +781,9 @@
         }
 
         .btn-export {
-            width: 240px;
-            padding: 12px;
             background-color: #E1001A;
             color: #FFFFFF;
             border: 1px solid #E1001A;
-            border-radius: 4px;
-            font-family: inherit;
-            font-weight: bold;
-            font-size: 14px;
-            line-height: normal;
-            text-align: center;
-            cursor: pointer;
-            box-sizing: border-box;
             box-shadow: 0 2px 6px rgba(0,0,0,0.15);
             transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
         }
@@ -880,6 +953,7 @@
         .footer-meta-box {
             position: absolute;
             left: 15px;
+            right: 20px;
             bottom: 12px;
             display: none;
             flex-direction: column;
@@ -895,6 +969,8 @@
             line-height: 1.25;
             color: rgba(255, 255, 255, 0.9);
             text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
             display: none;
         }
 
@@ -910,7 +986,7 @@
             text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
         }
 
-        /* Formatage dynamique commun (italique, exposant, indice) */
+        /* Formatage dynamique commun (italique, exposant, indice, rouge) */
         .preview-container i {
             font-style: normal;
             display: inline-block;
@@ -936,6 +1012,10 @@
             bottom: -0.22em;
         }
 
+        .preview-container .text-rouge {
+            color: #E1001A !important;
+        }
+
         /* =====================================================================
            MODÈLE 1 : TITRE (.template-titre) — INDÉPENDANT
            ===================================================================== */
@@ -948,10 +1028,6 @@
             background-color: #E1001A;
         }
 
-        .preview-container.template-titre.has-image.is-half-image {
-            background-color: #181818;
-        }
-
         .preview-container.template-titre .titre-image-frame {
             position: absolute;
             top: 0;
@@ -962,30 +1038,34 @@
             background-color: transparent;
         }
 
-        .preview-container.template-titre.has-image.is-half-image .titre-image-frame {
-            background-color: #E1001A;
-        }
-
-        .preview-container.template-titre.is-half-image {
-            cursor: default;
-        }
-
-        .preview-container.template-titre.is-half-image .titre-image-frame {
-            left: 0;
-            right: 0;
-            bottom: 0;
-            cursor: move;
-        }
-
+        /* Bloc unique infoTitre (surtitre + titre + thumbnail/journaliste/agence) */
         .preview-container.template-titre .titre-text-box {
             position: absolute;
             display: block;
             left: 47.3px;
-            top: 51.3px;
+            top: 61.3px;
             right: 47.3px;
             z-index: 10;
             pointer-events: none;
-            transition: all 0.2s ease;
+            transition: top 0.2s ease, bottom 0.2s ease, transform 0.2s ease;
+        }
+
+        .preview-container.template-titre.align-haut .titre-text-box {
+            top: 61.3px;
+            bottom: auto;
+            transform: none;
+        }
+
+        .preview-container.template-titre.align-centre .titre-text-box {
+            top: 50%;
+            bottom: auto;
+            transform: translateY(-50%);
+        }
+
+        .preview-container.template-titre.align-bas .titre-text-box {
+            top: auto;
+            bottom: 47.3px;
+            transform: none;
         }
 
         /* Seul élément conservant Verlag-Bold (Verlag Black.otf) */
@@ -1122,7 +1202,7 @@
 
         .preview-container.template-lead .lead-image-frame {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             height: 250px;
@@ -1137,12 +1217,12 @@
         }
 
         .preview-container.template-lead.img-pos-off .lead-text-box {
-            top: 50px;
+            top: 60px;
         }
 
         .preview-container.template-lead.img-pos-haut .lead-image-frame {
             display: block;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             bottom: auto;
@@ -1150,7 +1230,7 @@
         }
 
         .preview-container.template-lead.img-pos-haut .lead-text-box {
-            top: 330px;
+            top: 340px;
         }
 
         .preview-container.template-lead.img-pos-bas .lead-image-frame {
@@ -1162,12 +1242,12 @@
         }
 
         .preview-container.template-lead.img-pos-bas .lead-text-box {
-            top: 50px;
+            top: 60px;
         }
 
         .preview-container.template-lead .lead-text-box {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             z-index: 10;
@@ -1203,6 +1283,22 @@
             text-shadow: none;
         }
 
+        /* En mode Blanc + Image en bas : bas de vignettes et crédits photo en blanc */
+        .preview-container.template-texte-image.theme-blanc.img-pos-bas .bas-vignettes-output {
+            color: #FFFFFF;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .preview-container.template-texte-image.theme-blanc.img-pos-bas .credits-photo-output {
+            color: #FFFFFF;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        /* En mode Blanc + Image en haut : textes restent noirs et gradient retiré */
+        .preview-container.template-texte-image.theme-blanc.img-pos-haut .titre-bottom-gradient {
+            display: none;
+        }
+
         .preview-container.template-texte-image.theme-noir {
             background-color: #181818;
             color: #FFFFFF;
@@ -1217,7 +1313,7 @@
 
         .preview-container.template-texte-image .texte-image-frame {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             height: 250px;
@@ -1232,12 +1328,12 @@
         }
 
         .preview-container.template-texte-image.img-pos-off .texte-image-text-box {
-            top: 50px;
+            top: 60px;
         }
 
         .preview-container.template-texte-image.img-pos-haut .texte-image-frame {
             display: block;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             bottom: auto;
@@ -1245,7 +1341,7 @@
         }
 
         .preview-container.template-texte-image.img-pos-haut .texte-image-text-box {
-            top: 330px;
+            top: 340px;
         }
 
         .preview-container.template-texte-image.img-pos-bas .texte-image-frame {
@@ -1257,12 +1353,12 @@
         }
 
         .preview-container.template-texte-image.img-pos-bas .texte-image-text-box {
-            top: 50px;
+            top: 60px;
         }
 
         .preview-container.template-texte-image .texte-image-text-box {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             z-index: 10;
@@ -1291,6 +1387,19 @@
             padding: 3px 8px;
             -webkit-box-decoration-break: clone;
             box-decoration-break: clone;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .preview-container.template-texte-image.intertitre-blanc .texte-image-title-output mark,
+        .preview-container.template-texte-image.intertitre-blanc .texte-image-title-output .surlignage {
+            background-color: #FFFFFF;
+            color: #E1001A;
+        }
+
+        .preview-container.template-texte-image.intertitre-noir .texte-image-title-output mark,
+        .preview-container.template-texte-image.intertitre-noir .texte-image-title-output .surlignage {
+            background-color: #000000;
+            color: #FFFFFF;
         }
 
         /* Typographie identique au radio-button "Gros" dans le template Texte */
@@ -1309,8 +1418,9 @@
            ===================================================================== */
         .texte-size-radios {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 14px;
+            gap: 8px 12px;
             margin-bottom: 10px;
         }
 
@@ -1340,7 +1450,7 @@
 
         .preview-container.template-texte .texte-text-box {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             z-index: 10;
@@ -1369,6 +1479,19 @@
             padding: 3px 8px;
             -webkit-box-decoration-break: clone;
             box-decoration-break: clone;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .preview-container.template-texte.intertitre-blanc .texte-title-output mark,
+        .preview-container.template-texte.intertitre-blanc .texte-title-output .surlignage {
+            background-color: #FFFFFF;
+            color: #E1001A;
+        }
+
+        .preview-container.template-texte.intertitre-noir .texte-title-output mark,
+        .preview-container.template-texte.intertitre-noir .texte-title-output .surlignage {
+            background-color: #000000;
+            color: #FFFFFF;
         }
 
         .preview-container.template-texte .texte-output {
@@ -1385,8 +1508,8 @@
         }
 
         .preview-container.template-texte .texte-output.size-moyen {
-            font-family: 'Verlag-MidBold', 'Verlag', sans-serif;
-            font-weight: bold;
+            font-family: 'Verlag-Book', 'Verlag', sans-serif;
+            font-weight: normal;
             font-size: 24px;
             line-height: 1.28;
         }
@@ -1396,6 +1519,12 @@
             font-weight: bold;
             font-size: 32px;
             line-height: 1.2;
+        }
+
+        .preview-container.template-texte .texte-output.is-encadre {
+            border: 1px solid #E1001A;
+            padding: 25px;
+            border-radius: 0px;
         }
 
         /* =====================================================================
@@ -1424,7 +1553,7 @@
             position: absolute;
             display: block;
             left: 47.3px;
-            top: 51.3px;
+            top: 61.3px;
             right: 47.3px;
             z-index: 10;
             pointer-events: none;
@@ -1495,10 +1624,10 @@
             text-shadow: none;
         }
 
-        /* Guillemet ouvrant « fixe en haut à gauche (48pt / 48pt) en arrière-plan */
+        /* Guillemet ouvrant « fixe en haut à gauche en arrière-plan */
         .preview-container.template-quote .quote-open-mark {
             position: absolute;
-            top: -20px;
+            top: -10px;
             left: 41px;
             font-family: 'Verlag-Bold', 'Verlag', sans-serif;
             font-weight: 900;
@@ -1512,7 +1641,7 @@
 
         .preview-container.template-quote .quote-text-box {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             z-index: 10;
@@ -1616,7 +1745,7 @@
 
         .preview-container.template-graphique .graphique-image-frame {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             height: 250px;
@@ -1631,12 +1760,12 @@
         }
 
         .preview-container.template-graphique.img-pos-off .graphique-text-box {
-            top: 50px;
+            top: 60px;
         }
 
         .preview-container.template-graphique.img-pos-haut .graphique-image-frame {
             display: block;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             bottom: auto;
@@ -1644,7 +1773,7 @@
         }
 
         .preview-container.template-graphique.img-pos-haut .graphique-text-box {
-            top: 330px;
+            top: 340px;
         }
 
         .preview-container.template-graphique.img-pos-bas .graphique-image-frame {
@@ -1656,12 +1785,12 @@
         }
 
         .preview-container.template-graphique.img-pos-bas .graphique-text-box {
-            top: 50px;
+            top: 60px;
         }
 
         .preview-container.template-graphique .graphique-text-box {
             position: absolute;
-            top: 50px;
+            top: 60px;
             left: 50px;
             right: 50px;
             z-index: 10;
@@ -1740,7 +1869,12 @@
             <strong>Rappel :</strong> Insérez impérativement vos sauts<br/>de ligne à la main.
         </div>
         <div class="aide-memoire-card">
-            <strong>Balises :</strong>&nbsp;&nbsp;italique <span class="aide-memoire-tag">_</span>&nbsp;&nbsp; exposant <span class="aide-memoire-tag">*</span>&nbsp;&nbsp;<br/>indice <span class="aide-memoire-tag">–</span>&nbsp;&nbsp; surligné <span class="aide-memoire-tag">==</span>
+            <strong>Balises :</strong>
+            <br/><span class="aide-memoire-tag">_</span> italique <span class="aide-memoire-tag">_</span>
+            <br/><span class="aide-memoire-tag">*</span> exposant <span class="aide-memoire-tag">*</span>
+            <br/><span class="aide-memoire-tag">–</span> indice <span class="aide-memoire-tag">–</span>
+            <br/><span class="aide-memoire-tag">==</span> surligné <span class="aide-memoire-tag">==</span>
+            <br/><span class="aide-memoire-tag">#</span> rouge <span class="aide-memoire-tag">#</span>
         </div>
     </div>
     <button type="button" class="btn-aide-memoire" id="aideMemoireBtn" aria-expanded="false" aria-controls="aideMemoirePanel">Aide-mémoire</button>
@@ -1748,6 +1882,6 @@
     <!-- Bouton global Exporter le projet fixe en bas à droite -->
     <button type="button" class="btn-export-all" id="exportAllBtn">TOUT exporter</button>
 
-<script src="carrousel.js?v=b5ab18da" defer></script>
+<script src="carrousel.js?v=20261216" defer></script>
 </body>
 </html>

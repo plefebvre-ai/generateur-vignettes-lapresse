@@ -1,4 +1,4 @@
-    const MAX_SLIDES = 6;
+const MAX_SLIDES = 6;
     const slidesList = document.getElementById('slidesList');
     const slideCountSelect = document.getElementById('slideCountSelect');
     const thumbnailsStrip = document.getElementById('thumbnailsStrip');
@@ -19,6 +19,23 @@
     window.BonjourPoupoune = function () {
         console.log('%cBonjour ! Poupoune est prête pour tes bricolages JS, jQuery, JSON, CSS, HTML, VS Code et After Effects.', 'color: #E1001A; font-weight: bold; font-size: 13px;');
     };
+
+    // État global synchronisé pour la couleur de tous les intertitres (Texte & Texte/image)
+    let globalIntertitreColor = 'rouge';
+
+    function setGlobalIntertitreColor(color) {
+        const validColors = ['rouge', 'blanc', 'noir'];
+        globalIntertitreColor = validColors.includes(color) ? color : 'rouge';
+
+        document.querySelectorAll('.intertitre-color-radio').forEach((radio) => {
+            radio.checked = radio.value === globalIntertitreColor;
+        });
+
+        document.querySelectorAll('.preview-container.template-texte, .preview-container.template-texte-image').forEach((preview) => {
+            preview.classList.remove('intertitre-rouge', 'intertitre-blanc', 'intertitre-noir');
+            preview.classList.add(`intertitre-${globalIntertitreColor}`);
+        });
+    }
 
     // Liste ordonnée des modèles de canevas disponibles dans le dropdown
     const TEMPLATE_OPTIONS = [
@@ -71,12 +88,13 @@
         }
     });
 
-    // Dynamic Text Formatter : surligné (==...==), italique (_..._), exposant (*...*) et indice (-...-)
+    // Dynamic Text Formatter : surligné (==...==), italique (_..._), exposant (*...*), indice (-...-) et rouge (#...#)
     const dynamicFormatterRules = [
         { id: 'highlight', regex: /==([^=]+)==/g, template: '<mark class="surlignage">$1</mark>' },
         { id: 'italic', regex: /_([^_]+)_/g, template: '<i>$1</i>' },
         { id: 'superscript', regex: /\*([^*]+)\*/g, template: '<sup class="text-sup">$1</sup>' },
-        { id: 'subscript', regex: /(^|\s)-([^-]+)-(?=\s|$|[.,!?;:])/g, template: '$1<sub class="text-sub">$2</sub>' }
+        { id: 'subscript', regex: /(^|\s)-([^-]+)-(?=\s|$|[.,!?;:])/g, template: '$1<sub class="text-sub">$2</sub>' },
+        { id: 'rouge', regex: /#([^#]+)#/g, template: '<span class="text-rouge">$1</span>' }
     ];
 
     function applyDynamicTextFormatter(rawText, rules = dynamicFormatterRules) {
@@ -157,7 +175,7 @@
 
     // 1. MODÈLE : TITRE
     function buildTitreTemplate({ slideIndex, controlsMount, previewContainer }) {
-        previewContainer.className = 'preview-container template-titre';
+        previewContainer.className = 'preview-container template-titre align-haut';
         previewContainer.style.backgroundColor = '';
 
         controlsMount.innerHTML = `
@@ -192,19 +210,28 @@
                 <input type="text" id="titre-agence-${slideIndex}" class="agence-input" placeholder="Journaliste, La Presse">
             </div>
 
-            <!-- Box 3 : Image + Disposition + Zoom -->
+            <!-- Box 3 : Alignement vertical du bloc infoTitre -->
             <div class="field-group-box">
-                <label>Image :</label>
-                <div class="image-layout-radios">
+                <label>Alignement :</label>
+                <div class="image-layout-radios" style="margin-bottom: 0;">
                     <label class="radio-option-label">
-                        <input type="radio" name="titreImageLayout-${slideIndex}" value="full" checked>
-                        <span>Pleine page</span>
+                        <input type="radio" name="titreAlign-${slideIndex}" value="haut" checked>
+                        <span>Haut</span>
                     </label>
                     <label class="radio-option-label">
-                        <input type="radio" name="titreImageLayout-${slideIndex}" value="half">
-                        <span>Moitié</span>
+                        <input type="radio" name="titreAlign-${slideIndex}" value="centre">
+                        <span>Centre</span>
+                    </label>
+                    <label class="radio-option-label">
+                        <input type="radio" name="titreAlign-${slideIndex}" value="bas">
+                        <span>Bas</span>
                     </label>
                 </div>
+            </div>
+
+            <!-- Box 4 : Image + Zoom -->
+            <div class="field-group-box">
+                <label>Image :</label>
 
                 <label for="titre-upload-${slideIndex}" class="file-upload-btn">Choisir un fichier</label>
                 <input type="file" id="titre-upload-${slideIndex}" class="image-upload" accept="image/jpeg, image/png, image/webp" style="display: none;">
@@ -216,7 +243,7 @@
                 </div>
             </div>
 
-            <!-- Box 4 : Bas de vignettes + Crédits photo -->
+            <!-- Box 5 : Bas de vignettes + Crédits photo -->
             <div class="field-group-box">
                 <label for="titre-bas-${slideIndex}">Bas de vignettes :</label>
                 <input type="text" id="titre-bas-${slideIndex}" class="bas-vignettes-input" placeholder="Légende facultative">
@@ -231,7 +258,7 @@
                 <img class="bg-image" alt="Fond">
             </div>
             <div class="titre-bottom-gradient"></div>
-            <div class="titre-text-box">
+            <div class="titre-text-box info-titre">
                 <span class="titre-surtitre-output"></span>
                 <div class="titre-lines-container"></div>
                 <div class="titre-credits-row">
@@ -253,15 +280,14 @@
         const thumbnailSelect = controlsMount.querySelector('.thumbnail-select');
         const journalisteInput = controlsMount.querySelector('.journaliste-input');
         const agenceInput = controlsMount.querySelector('.agence-input');
+        const alignRadios = controlsMount.querySelectorAll(`input[name="titreAlign-${slideIndex}"]`);
         const basVignettesInput = controlsMount.querySelector('.bas-vignettes-input');
         const creditsPhotoInput = controlsMount.querySelector('.credits-photo-input');
-        const imageLayoutRadios = controlsMount.querySelectorAll(`input[name="titreImageLayout-${slideIndex}"]`);
         const imageUpload = controlsMount.querySelector('.image-upload');
         const fileNameDisplay = controlsMount.querySelector('.file-name-display');
         const zoomSlider = controlsMount.querySelector('.zoom-slider');
         const zoomValueDisplay = controlsMount.querySelector('.zoom-value-display');
 
-        const imageFrame = previewContainer.querySelector('.titre-image-frame');
         const bgImage = previewContainer.querySelector('.bg-image');
         const textBox = previewContainer.querySelector('.titre-text-box');
         const surtitreOutput = previewContainer.querySelector('.titre-surtitre-output');
@@ -280,31 +306,28 @@
         let currentX = 0, currentY = 0;
         let zoomLevel = 1;
 
-        function getSelectedImageLayout() {
-            const checked = controlsMount.querySelector(`input[name="titreImageLayout-${slideIndex}"]:checked`);
-            return checked ? checked.value : 'full';
+        function getSelectedAlign() {
+            const checked = controlsMount.querySelector(`input[name="titreAlign-${slideIndex}"]:checked`);
+            return checked ? checked.value : 'haut';
         }
 
         function updateLayout() {
-            const isHalf = getSelectedImageLayout() === 'half';
-            previewContainer.classList.toggle('is-half-image', isHalf);
+            const align = getSelectedAlign();
+            previewContainer.classList.remove('align-haut', 'align-centre', 'align-bas');
+            previewContainer.classList.add(`align-${align}`);
 
-            if (isHalf) {
-                const containerRect = previewContainer.getBoundingClientRect();
-                let anchorBottom = textBox.offsetTop + textBox.offsetHeight;
-
-                if (containerRect.height > 0) {
-                    const visibleAnchor = [creditsBox, creditsRow, titleLinesContainer, surtitreOutput]
-                        .find((el) => el && el.offsetHeight > 0);
-                    if (visibleAnchor) {
-                        const anchorRect = visibleAnchor.getBoundingClientRect();
-                        anchorBottom = anchorRect.bottom - containerRect.top;
-                    }
+            if (align === 'bas') {
+                const isFooterVisible = footerMetaBox.style.display !== 'none' && footerMetaBox.offsetHeight > 0;
+                if (isFooterVisible) {
+                    const bottomOffset = footerMetaBox.offsetHeight + 12 + 28;
+                    textBox.style.bottom = `${Math.round(bottomOffset * 10) / 10}px`;
+                } else {
+                    textBox.style.bottom = '47.3px';
                 }
-
-                imageFrame.style.top = `${Math.round((anchorBottom + 25) * 10) / 10}px`;
+                textBox.style.top = 'auto';
             } else {
-                imageFrame.style.top = '0px';
+                textBox.style.top = '';
+                textBox.style.bottom = '';
             }
         }
 
@@ -392,7 +415,68 @@
             updateLayout();
         }
 
-        imageLayoutRadios.forEach((radio) => radio.addEventListener('change', updateLayout));
+        function getState() {
+            const imgSrc = bgImage.getAttribute('src') || '';
+            return {
+                surtitre: surtitreInput.value,
+                text: textInput.value,
+                thumbnail: thumbnailSelect.value,
+                journaliste: journalisteInput.value,
+                agence: agenceInput.value,
+                align: getSelectedAlign(),
+                basVignettes: basVignettesInput.value,
+                creditsPhoto: creditsPhotoInput.value,
+                imageSrc: imgSrc,
+                hasImage: Boolean(imgSrc) && bgImage.style.display !== 'none',
+                fileName: fileNameDisplay.textContent,
+                zoom: zoomSlider.value,
+                currentX,
+                currentY
+            };
+        }
+
+        function setState(state) {
+            if (!state) return;
+            surtitreInput.value = state.surtitre || '';
+            textInput.value = state.text || '';
+            thumbnailSelect.value = state.thumbnail || 'none';
+            journalisteInput.value = state.journaliste || '';
+            agenceInput.value = state.agence || '';
+            basVignettesInput.value = state.basVignettes || '';
+            creditsPhotoInput.value = state.creditsPhoto || '';
+
+            const targetAlign = state.align || 'haut';
+            alignRadios.forEach((radio) => {
+                radio.checked = radio.value === targetAlign;
+            });
+
+            if (state.hasImage && state.imageSrc) {
+                bgImage.src = state.imageSrc;
+                bgImage.style.display = 'block';
+                fileNameDisplay.textContent = state.fileName || '';
+                previewContainer.classList.add('has-image');
+                currentX = Number(state.currentX) || 0;
+                currentY = Number(state.currentY) || 0;
+                zoomSlider.value = state.zoom !== undefined ? state.zoom : 100;
+                zoomLevel = Number(zoomSlider.value) / 100;
+                zoomValueDisplay.textContent = `${zoomSlider.value}%`;
+                applyImageTransform();
+            } else {
+                bgImage.removeAttribute('src');
+                bgImage.style.display = 'none';
+                fileNameDisplay.textContent = '';
+                previewContainer.classList.remove('has-image');
+                currentX = 0;
+                currentY = 0;
+                zoomSlider.value = 100;
+                zoomLevel = 1;
+                zoomValueDisplay.textContent = '100%';
+            }
+
+            updateText();
+        }
+
+        alignRadios.forEach((radio) => radio.addEventListener('change', updateLayout));
         thumbnailSelect.addEventListener('change', () => {
             const preset = THUMBNAIL_PRESETS[thumbnailSelect.value] || THUMBNAIL_PRESETS.none;
             journalisteInput.value = preset.journaliste;
@@ -460,6 +544,8 @@
 
         return {
             updateLayout,
+            getState,
+            setState,
             cleanup: () => {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
@@ -579,7 +665,7 @@
                     const rect = leadOutput.getBoundingClientRect();
                     anchorBottom = rect.bottom - containerRect.top;
                 } else if (leadOutput.offsetHeight === 0) {
-                    anchorBottom = 50;
+                    anchorBottom = 60;
                 }
 
                 imageFrame.style.top = `${Math.round((anchorBottom + 40) * 10) / 10}px`;
@@ -612,6 +698,57 @@
 
             footerMetaBox.style.display = (hasBas || hasCredits) ? "flex" : "none";
             updateLayout();
+        }
+
+        function getState() {
+            const imgSrc = bgImage.getAttribute('src') || '';
+            return {
+                lead: leadInput.value,
+                imagePosition: imagePositionSelect.value,
+                coloration: colorationSelect.value,
+                basVignettes: basVignettesInput.value,
+                creditsPhoto: creditsPhotoInput.value,
+                imageSrc: imgSrc,
+                hasImage: Boolean(imgSrc) && bgImage.style.display !== 'none',
+                fileName: fileNameDisplay.textContent,
+                zoom: zoomSlider.value,
+                currentX,
+                currentY
+            };
+        }
+
+        function setState(state) {
+            if (!state) return;
+            leadInput.value = state.lead || '';
+            imagePositionSelect.value = state.imagePosition || 'off';
+            colorationSelect.value = state.coloration || 'noir';
+            basVignettesInput.value = state.basVignettes || '';
+            creditsPhotoInput.value = state.creditsPhoto || '';
+
+            if (state.hasImage && state.imageSrc) {
+                bgImage.src = state.imageSrc;
+                bgImage.style.display = 'block';
+                fileNameDisplay.textContent = state.fileName || '';
+                imageFrame.style.backgroundColor = '#E1001A';
+                currentX = Number(state.currentX) || 0;
+                currentY = Number(state.currentY) || 0;
+                zoomSlider.value = state.zoom !== undefined ? state.zoom : 100;
+                zoomLevel = Number(zoomSlider.value) / 100;
+                zoomValueDisplay.textContent = `${zoomSlider.value}%`;
+                applyImageTransform();
+            } else {
+                bgImage.removeAttribute('src');
+                bgImage.style.display = 'none';
+                fileNameDisplay.textContent = '';
+                currentX = 0;
+                currentY = 0;
+                zoomSlider.value = 100;
+                zoomLevel = 1;
+                zoomValueDisplay.textContent = '100%';
+            }
+
+            updateColoration();
+            updateText();
         }
 
         colorationSelect.addEventListener('change', updateColoration);
@@ -675,6 +812,8 @@
 
         return {
             updateLayout,
+            getState,
+            setState,
             cleanup: () => {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
@@ -684,13 +823,27 @@
 
     // 2B. MODÈLE : TEXTE/IMAGE (copie de Chapeau + Intertitre + police taille Gros de Texte)
     function buildTexteImageTemplate({ slideIndex, controlsMount, previewContainer }) {
-        previewContainer.className = 'preview-container template-texte-image theme-noir img-pos-off';
+        previewContainer.className = `preview-container template-texte-image theme-noir img-pos-haut intertitre-${globalIntertitreColor}`;
         previewContainer.style.backgroundColor = '';
 
         controlsMount.innerHTML = `
-            <!-- Box 1 : Intertitre (même style que l'intertitre dans le template Texte) -->
+            <!-- Box 1 : Intertitre (même style que l'intertitre dans le template Texte, lié globalement) -->
             <div class="field-group-box">
                 <label for="texte-image-title-${slideIndex}">Intertitre :</label>
+                <div class="image-layout-radios intertitre-color-radios">
+                    <label class="radio-option-label">
+                        <input type="radio" class="intertitre-color-radio" name="intertitreColor-${slideIndex}" value="rouge" ${globalIntertitreColor === 'rouge' ? 'checked' : ''}>
+                        <span>Rouge</span>
+                    </label>
+                    <label class="radio-option-label">
+                        <input type="radio" class="intertitre-color-radio" name="intertitreColor-${slideIndex}" value="blanc" ${globalIntertitreColor === 'blanc' ? 'checked' : ''}>
+                        <span>Blanc</span>
+                    </label>
+                    <label class="radio-option-label">
+                        <input type="radio" class="intertitre-color-radio" name="intertitreColor-${slideIndex}" value="noir" ${globalIntertitreColor === 'noir' ? 'checked' : ''}>
+                        <span>Noir</span>
+                    </label>
+                </div>
                 <textarea id="texte-image-title-${slideIndex}" class="texte-image-title-input" rows="2" placeholder="Entrez l'intertitre ici..."></textarea>
             </div>
 
@@ -755,6 +908,7 @@
             </div>
         `;
 
+        const intertitreColorRadios = controlsMount.querySelectorAll('.intertitre-color-radio');
         const titleInput = controlsMount.querySelector('.texte-image-title-input');
         const colorationSelect = controlsMount.querySelector('.coloration-select');
         const imagePositionSelect = controlsMount.querySelector('.image-position-select');
@@ -804,7 +958,7 @@
                     const boxRect = textBox.getBoundingClientRect();
                     anchorBottom = boxRect.bottom - containerRect.top;
                 } else if (!hasVisibleText) {
-                    anchorBottom = 50;
+                    anchorBottom = 60;
                 }
 
                 imageFrame.style.top = `${Math.round((anchorBottom + 40) * 10) / 10}px`;
@@ -851,6 +1005,67 @@
             footerMetaBox.style.display = (hasBas || hasCredits) ? "flex" : "none";
             updateLayout();
         }
+
+        function getState() {
+            const imgSrc = bgImage.getAttribute('src') || '';
+            return {
+                title: titleInput.value,
+                texte: texteInput.value,
+                imagePosition: imagePositionSelect.value,
+                coloration: colorationSelect.value,
+                basVignettes: basVignettesInput.value,
+                creditsPhoto: creditsPhotoInput.value,
+                imageSrc: imgSrc,
+                hasImage: Boolean(imgSrc) && bgImage.style.display !== 'none',
+                fileName: fileNameDisplay.textContent,
+                zoom: zoomSlider.value,
+                currentX,
+                currentY
+            };
+        }
+
+        function setState(state) {
+            if (!state) return;
+            titleInput.value = state.title || '';
+            texteInput.value = state.texte || '';
+            imagePositionSelect.value = state.imagePosition || 'haut';
+            colorationSelect.value = state.coloration || 'noir';
+            basVignettesInput.value = state.basVignettes || '';
+            creditsPhotoInput.value = state.creditsPhoto || '';
+
+            if (state.hasImage && state.imageSrc) {
+                bgImage.src = state.imageSrc;
+                bgImage.style.display = 'block';
+                fileNameDisplay.textContent = state.fileName || '';
+                imageFrame.style.backgroundColor = '#E1001A';
+                currentX = Number(state.currentX) || 0;
+                currentY = Number(state.currentY) || 0;
+                zoomSlider.value = state.zoom !== undefined ? state.zoom : 100;
+                zoomLevel = Number(zoomSlider.value) / 100;
+                zoomValueDisplay.textContent = `${zoomSlider.value}%`;
+                applyImageTransform();
+            } else {
+                bgImage.removeAttribute('src');
+                bgImage.style.display = 'none';
+                fileNameDisplay.textContent = '';
+                currentX = 0;
+                currentY = 0;
+                zoomSlider.value = 100;
+                zoomLevel = 1;
+                zoomValueDisplay.textContent = '100%';
+            }
+
+            updateColoration();
+            updateText();
+        }
+
+        intertitreColorRadios.forEach((radio) => {
+            radio.addEventListener('change', () => {
+                if (radio.checked) {
+                    setGlobalIntertitreColor(radio.value);
+                }
+            });
+        });
 
         titleInput.addEventListener('input', updateText);
         colorationSelect.addEventListener('change', updateColoration);
@@ -914,6 +1129,8 @@
 
         return {
             updateLayout,
+            getState,
+            setState,
             cleanup: () => {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
@@ -921,24 +1138,26 @@
         };
     }
 
-    // 3. MODÈLE : TEXTE (Intertitre surligné Verlag-MidBold + 3 blocs Texte avec tailles Gros/Moyen/Petit)
-    const TEXTE_BLOCKS_COUNT = 3;
+    // 3. MODÈLE : TEXTE (Intertitre surligné Verlag-MidBold lié + 4 blocs Texte progressifs avec tailles Gros/Moyen/Petit et Encadré)
+    const TEXTE_BLOCKS_COUNT = 4;
 
     function buildTexteTemplate({ slideIndex, controlsMount, previewContainer }) {
-        previewContainer.className = 'preview-container template-texte theme-noir';
+        previewContainer.className = `preview-container template-texte theme-noir intertitre-${globalIntertitreColor}`;
         previewContainer.style.backgroundColor = '';
 
-        const defaultSizes = { 1: 'gros', 2: 'moyen', 3: 'petit' };
+        const defaultSizes = { 1: 'gros', 2: 'moyen', 3: 'petit', 4: 'petit' };
+        let visibleBlocksCount = 1;
 
         let texteBoxesHtml = '';
         let texteOutputsHtml = '';
 
         for (let b = 1; b <= TEXTE_BLOCKS_COUNT; b++) {
-            const defSize = defaultSizes[b] || 'moyen';
+            const defSize = defaultSizes[b] || 'petit';
+            const hiddenClass = b > visibleBlocksCount ? ' is-hidden' : '';
 
             texteBoxesHtml += `
             <!-- Box Texte ${b} -->
-            <div class="field-group-box texte-block-box" data-block="${b}">
+            <div class="field-group-box texte-block-box${hiddenClass}" data-block="${b}">
                 <label for="texte-input-${slideIndex}-${b}">Texte ${b} :</label>
                 <div class="texte-size-radios">
                     <label class="radio-option-label">
@@ -953,6 +1172,10 @@
                         <input type="radio" name="texteSize-${slideIndex}-${b}" value="petit" ${defSize === 'petit' ? 'checked' : ''}>
                         <span>Petit</span>
                     </label>
+                    <label class="radio-option-label">
+                        <input type="radio" class="texte-encadre-radio" name="texteEncadre-${slideIndex}-${b}" value="encadre" data-block="${b}" data-was-checked="false">
+                        <span>Box</span>
+                    </label>
                 </div>
                 <textarea id="texte-input-${slideIndex}-${b}" class="texte-input" data-block="${b}" rows="3" placeholder="Entrez le texte ${b} ici..."></textarea>
             </div>
@@ -962,13 +1185,29 @@
         }
 
         controlsMount.innerHTML = `
-            <!-- Box Intertitre (style mark + Verlag-MidBold en tout temps) -->
+            <!-- Box Intertitre (style mark + Verlag-MidBold en tout temps, lié globalement) -->
             <div class="field-group-box">
                 <label for="texte-title-${slideIndex}">Intertitre :</label>
+                <div class="image-layout-radios intertitre-color-radios">
+                    <label class="radio-option-label">
+                        <input type="radio" class="intertitre-color-radio" name="intertitreColor-${slideIndex}" value="rouge" ${globalIntertitreColor === 'rouge' ? 'checked' : ''}>
+                        <span>Rouge</span>
+                    </label>
+                    <label class="radio-option-label">
+                        <input type="radio" class="intertitre-color-radio" name="intertitreColor-${slideIndex}" value="blanc" ${globalIntertitreColor === 'blanc' ? 'checked' : ''}>
+                        <span>Blanc</span>
+                    </label>
+                    <label class="radio-option-label">
+                        <input type="radio" class="intertitre-color-radio" name="intertitreColor-${slideIndex}" value="noir" ${globalIntertitreColor === 'noir' ? 'checked' : ''}>
+                        <span>Noir</span>
+                    </label>
+                </div>
                 <textarea id="texte-title-${slideIndex}" class="texte-title-input" rows="2" placeholder="Entrez l'intertitre ici..."></textarea>
             </div>
 
             ${texteBoxesHtml}
+
+            <button type="button" class="btn-add-texte-block" title="Ajouter un champ texte" aria-label="Ajouter un champ texte">+</button>
 
             <!-- Box Coloration -->
             <div class="field-group-box">
@@ -987,16 +1226,35 @@
             </div>
         `;
 
+        const intertitreColorRadios = controlsMount.querySelectorAll('.intertitre-color-radio');
         const titleInput = controlsMount.querySelector('.texte-title-input');
         const colorationSelect = controlsMount.querySelector('.coloration-select');
+        const addTexteBlockBtn = controlsMount.querySelector('.btn-add-texte-block');
         const titleOutput = previewContainer.querySelector('.texte-title-output');
 
         const blockControls = [];
         for (let b = 1; b <= TEXTE_BLOCKS_COUNT; b++) {
+            const boxEl = controlsMount.querySelector(`.texte-block-box[data-block="${b}"]`);
             const inputEl = controlsMount.querySelector(`.texte-input[data-block="${b}"]`);
             const radios = controlsMount.querySelectorAll(`input[name="texteSize-${slideIndex}-${b}"]`);
+            const encadreRadio = controlsMount.querySelector(`.texte-encadre-radio[data-block="${b}"]`);
             const outputEl = previewContainer.querySelector(`.texte-output[data-block="${b}"]`);
-            blockControls.push({ b, inputEl, radios, outputEl });
+            blockControls.push({ b, boxEl, inputEl, radios, encadreRadio, outputEl });
+        }
+
+        function updateVisibleTexteBlocks() {
+            blockControls.forEach(({ b, boxEl }) => {
+                if (boxEl) {
+                    boxEl.classList.toggle('is-hidden', b > visibleBlocksCount);
+                }
+            });
+            if (addTexteBlockBtn) {
+                const maxReached = visibleBlocksCount >= TEXTE_BLOCKS_COUNT;
+                addTexteBlockBtn.disabled = maxReached;
+                addTexteBlockBtn.title = maxReached
+                    ? `Maximum de ${TEXTE_BLOCKS_COUNT} champs texte atteint`
+                    : 'Ajouter un champ texte';
+            }
         }
 
         function updateColoration() {
@@ -1021,11 +1279,12 @@
                 titleOutput.style.display = "none";
             }
 
-            blockControls.forEach(({ b, inputEl, outputEl }) => {
+            blockControls.forEach(({ b, inputEl, encadreRadio, outputEl }) => {
                 const checkedRadio = controlsMount.querySelector(`input[name="texteSize-${slideIndex}-${b}"]:checked`);
                 const sizeVal = checkedRadio ? checkedRadio.value : 'moyen';
                 outputEl.classList.remove('size-petit', 'size-moyen', 'size-gros');
                 outputEl.classList.add(`size-${sizeVal}`);
+                outputEl.classList.toggle('is-encadre', Boolean(encadreRadio && encadreRadio.checked));
 
                 const bodyText = inputEl.value.replace(/'/g, '’');
                 if (bodyText.trim() !== "") {
@@ -1041,19 +1300,97 @@
             });
         }
 
+        function getState() {
+            return {
+                title: titleInput.value,
+                coloration: colorationSelect.value,
+                visibleBlocksCount,
+                blocks: blockControls.map(({ b, inputEl, encadreRadio }) => {
+                    const checkedRadio = controlsMount.querySelector(`input[name="texteSize-${slideIndex}-${b}"]:checked`);
+                    return {
+                        text: inputEl.value,
+                        size: checkedRadio ? checkedRadio.value : (defaultSizes[b] || 'petit'),
+                        encadre: Boolean(encadreRadio && encadreRadio.checked)
+                    };
+                })
+            };
+        }
+
+        function setState(state) {
+            if (!state) return;
+            titleInput.value = state.title || '';
+            colorationSelect.value = state.coloration || 'noir';
+            visibleBlocksCount = Math.max(1, Math.min(TEXTE_BLOCKS_COUNT, Number(state.visibleBlocksCount) || 1));
+
+            if (Array.isArray(state.blocks)) {
+                blockControls.forEach(({ inputEl, radios, encadreRadio }, idx) => {
+                    const bState = state.blocks[idx];
+                    if (!bState) return;
+                    inputEl.value = bState.text || '';
+                    radios.forEach((radio) => {
+                        radio.checked = radio.value === bState.size;
+                    });
+                    if (encadreRadio) {
+                        const isEncadre = Boolean(bState.encadre);
+                        encadreRadio.checked = isEncadre;
+                        encadreRadio.dataset.wasChecked = String(isEncadre);
+                    }
+                });
+            }
+
+            updateVisibleTexteBlocks();
+            updateColoration();
+            updateText();
+        }
+
+        intertitreColorRadios.forEach((radio) => {
+            radio.addEventListener('change', () => {
+                if (radio.checked) {
+                    setGlobalIntertitreColor(radio.value);
+                }
+            });
+        });
+
+        if (addTexteBlockBtn) {
+            addTexteBlockBtn.addEventListener('click', () => {
+                if (visibleBlocksCount >= TEXTE_BLOCKS_COUNT) return;
+                visibleBlocksCount += 1;
+                updateVisibleTexteBlocks();
+                const revealedInput = controlsMount.querySelector(`.texte-input[data-block="${visibleBlocksCount}"]`);
+                if (revealedInput) {
+                    revealedInput.focus();
+                }
+            });
+        }
+
         colorationSelect.addEventListener('change', updateColoration);
         titleInput.addEventListener('input', updateText);
 
-        blockControls.forEach(({ inputEl, radios }) => {
+        blockControls.forEach(({ inputEl, radios, encadreRadio }) => {
             inputEl.addEventListener('input', updateText);
             radios.forEach((radio) => radio.addEventListener('change', updateText));
+            if (encadreRadio) {
+                encadreRadio.addEventListener('click', () => {
+                    if (encadreRadio.dataset.wasChecked === 'true') {
+                        encadreRadio.checked = false;
+                        encadreRadio.dataset.wasChecked = 'false';
+                    } else {
+                        encadreRadio.checked = true;
+                        encadreRadio.dataset.wasChecked = 'true';
+                    }
+                    updateText();
+                });
+            }
         });
 
+        updateVisibleTexteBlocks();
         updateColoration();
         updateText();
 
         return {
             updateLayout,
+            getState,
+            setState,
             cleanup: () => {}
         };
     }
@@ -1180,6 +1517,60 @@
             footerMetaBox.style.display = (hasBasVignettes || hasCreditsPhoto) ? "flex" : "none";
         }
 
+        function getState() {
+            const checked = controlsMount.querySelector(`input[name="imageMarkColor-${slideIndex}"]:checked`);
+            const imgSrc = bgImage.getAttribute('src') || '';
+            return {
+                markColor: checked ? checked.value : 'rouge',
+                optionalText: optionalTextInput.value,
+                basVignettes: basVignettesInput.value,
+                creditsPhoto: creditsPhotoInput.value,
+                imageSrc: imgSrc,
+                hasImage: Boolean(imgSrc) && bgImage.style.display !== 'none',
+                fileName: fileNameDisplay.textContent,
+                zoom: zoomSlider.value,
+                currentX,
+                currentY
+            };
+        }
+
+        function setState(state) {
+            if (!state) return;
+            const targetColor = state.markColor || 'rouge';
+            markColorRadios.forEach((radio) => {
+                radio.checked = radio.value === targetColor;
+            });
+            optionalTextInput.value = state.optionalText || '';
+            basVignettesInput.value = state.basVignettes || '';
+            creditsPhotoInput.value = state.creditsPhoto || '';
+
+            if (state.hasImage && state.imageSrc) {
+                bgImage.src = state.imageSrc;
+                bgImage.style.display = 'block';
+                fileNameDisplay.textContent = state.fileName || '';
+                previewContainer.classList.add('has-image');
+                currentX = Number(state.currentX) || 0;
+                currentY = Number(state.currentY) || 0;
+                zoomSlider.value = state.zoom !== undefined ? state.zoom : 100;
+                zoomLevel = Number(zoomSlider.value) / 100;
+                zoomValueDisplay.textContent = `${zoomSlider.value}%`;
+                applyImageTransform();
+            } else {
+                bgImage.removeAttribute('src');
+                bgImage.style.display = 'none';
+                fileNameDisplay.textContent = '';
+                previewContainer.classList.remove('has-image');
+                currentX = 0;
+                currentY = 0;
+                zoomSlider.value = 100;
+                zoomLevel = 1;
+                zoomValueDisplay.textContent = '100%';
+            }
+
+            updateMarkColor();
+            updateText();
+        }
+
         markColorRadios.forEach((radio) => radio.addEventListener('change', updateMarkColor));
         optionalTextInput.addEventListener('input', updateText);
         basVignettesInput.addEventListener('input', updateText);
@@ -1239,6 +1630,8 @@
 
         return {
             updateLayout,
+            getState,
+            setState,
             cleanup: () => {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
@@ -1334,6 +1727,25 @@
             metaBox.style.display = (hasSource || hasRole) ? "flex" : "none";
         }
 
+        function getState() {
+            return {
+                quote: quoteInput.value,
+                source: sourceInput.value,
+                role: roleInput.value,
+                coloration: colorationSelect.value
+            };
+        }
+
+        function setState(state) {
+            if (!state) return;
+            quoteInput.value = state.quote || '';
+            sourceInput.value = state.source || '';
+            roleInput.value = state.role || '';
+            colorationSelect.value = state.coloration || 'noir';
+            updateColoration();
+            updateText();
+        }
+
         colorationSelect.addEventListener('change', updateColoration);
         quoteInput.addEventListener('input', updateText);
         sourceInput.addEventListener('input', updateText);
@@ -1344,6 +1756,8 @@
 
         return {
             updateLayout,
+            getState,
+            setState,
             cleanup: () => {}
         };
     }
@@ -1460,7 +1874,7 @@
                     const rect = graphiqueOutput.getBoundingClientRect();
                     anchorBottom = rect.bottom - containerRect.top;
                 } else if (graphiqueOutput.offsetHeight === 0) {
-                    anchorBottom = 50;
+                    anchorBottom = 60;
                 }
 
                 imageFrame.style.top = `${Math.round((anchorBottom + 40) * 10) / 10}px`;
@@ -1493,6 +1907,57 @@
 
             footerMetaBox.style.display = (hasBas || hasCredits) ? "flex" : "none";
             updateLayout();
+        }
+
+        function getState() {
+            const imgSrc = bgImage.getAttribute('src') || '';
+            return {
+                graphique: graphiqueInput.value,
+                imagePosition: imagePositionSelect.value,
+                coloration: colorationSelect.value,
+                basVignettes: basVignettesInput.value,
+                creditsPhoto: creditsPhotoInput.value,
+                imageSrc: imgSrc,
+                hasImage: Boolean(imgSrc) && bgImage.style.display !== 'none',
+                fileName: fileNameDisplay.textContent,
+                zoom: zoomSlider.value,
+                currentX,
+                currentY
+            };
+        }
+
+        function setState(state) {
+            if (!state) return;
+            graphiqueInput.value = state.graphique || '';
+            imagePositionSelect.value = state.imagePosition || 'off';
+            colorationSelect.value = state.coloration || 'noir';
+            basVignettesInput.value = state.basVignettes || '';
+            creditsPhotoInput.value = state.creditsPhoto || '';
+
+            if (state.hasImage && state.imageSrc) {
+                bgImage.src = state.imageSrc;
+                bgImage.style.display = 'block';
+                fileNameDisplay.textContent = state.fileName || '';
+                imageFrame.style.backgroundColor = '#E1001A';
+                currentX = Number(state.currentX) || 0;
+                currentY = Number(state.currentY) || 0;
+                zoomSlider.value = state.zoom !== undefined ? state.zoom : 100;
+                zoomLevel = Number(zoomSlider.value) / 100;
+                zoomValueDisplay.textContent = `${zoomSlider.value}%`;
+                applyImageTransform();
+            } else {
+                bgImage.removeAttribute('src');
+                bgImage.style.display = 'none';
+                fileNameDisplay.textContent = '';
+                currentX = 0;
+                currentY = 0;
+                zoomSlider.value = 100;
+                zoomLevel = 1;
+                zoomValueDisplay.textContent = '100%';
+            }
+
+            updateColoration();
+            updateText();
         }
 
         colorationSelect.addEventListener('change', updateColoration);
@@ -1556,6 +2021,8 @@
 
         return {
             updateLayout,
+            getState,
+            setState,
             cleanup: () => {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
@@ -1604,7 +2071,8 @@
             <div class="slide-preview-column">
                 <div class="preview-container"></div>
                 <div class="slide-actions-row">
-                    <button type="button" class="btn-delete-slide" ${isLocked ? 'disabled title="La slide 1 ne peut pas être supprimée"' : ''}>Supprimer slide ${slideIndex}/1</button>
+                    <button type="button" class="btn-duplicate-slide">Dupliquer</button>
+                    <button type="button" class="btn-delete-slide" ${isLocked ? 'disabled title="La slide 1 ne peut pas être supprimée"' : ''}>Supprimer</button>
                     <button type="button" class="btn-export">Exporter slide ${slideIndex}/1</button>
                 </div>
             </div>
@@ -1613,6 +2081,7 @@
         const templateSelect = workspace.querySelector('.slide-template-select');
         const controlsMount = workspace.querySelector('.template-controls-mount');
         const previewContainer = workspace.querySelector('.preview-container');
+        const duplicateBtn = workspace.querySelector('.btn-duplicate-slide');
         const deleteBtn = workspace.querySelector('.btn-delete-slide');
         const downloadBtn = workspace.querySelector('.btn-export');
 
@@ -1635,7 +2104,11 @@
             });
 
             workspace._updateTemplateLayout = activeTemplateInstance.updateLayout;
+            workspace._getState = activeTemplateInstance.getState;
+            workspace._setState = activeTemplateInstance.setState;
         }
+
+        workspace._applyTemplate = applyTemplate;
 
         templateSelect.addEventListener('change', () => {
             if (isLocked) {
@@ -1660,6 +2133,11 @@
             }
             applyTemplate(chosen);
             updateVisibleSlides();
+        });
+
+        // Duplication de la slide et de tout son contenu
+        duplicateBtn.addEventListener('click', () => {
+            duplicateSlideWorkspace(workspace);
         });
 
         // Suppression de la slide respective (même action que la corbeille)
@@ -1718,6 +2196,36 @@
         const nextCount = Math.max(1, currentCount - 1);
         slideCountSelect.value = String(nextCount);
         updateVisibleSlides();
+    }
+
+    function duplicateSlideWorkspace(sourceWorkspace) {
+        if (!sourceWorkspace) return;
+        const currentCount = parseInt(slideCountSelect.value, 10);
+        if (currentCount >= MAX_SLIDES) return;
+
+        const currentWorkspaces = getCurrentWorkspaces();
+        const targetWorkspace = currentWorkspaces[currentCount];
+        if (!targetWorkspace) return;
+
+        const sourceTemplate = sourceWorkspace.dataset.template || getDefaultTemplateForSlide(Number(sourceWorkspace.dataset.slide));
+        const sourceState = typeof sourceWorkspace._getState === 'function' ? sourceWorkspace._getState() : null;
+
+        // Insère la slide dupliquée juste après la slide source
+        sourceWorkspace.insertAdjacentElement('afterend', targetWorkspace);
+
+        // Reconstruit le même template et copie tout le contenu de la slide source
+        if (typeof targetWorkspace._applyTemplate === 'function') {
+            targetWorkspace._applyTemplate(sourceTemplate);
+        }
+        if (sourceState && typeof targetWorkspace._setState === 'function') {
+            targetWorkspace._setState(sourceState);
+        }
+
+        const nextCount = currentCount + 1;
+        slideCountSelect.value = String(nextCount);
+        updateVisibleSlides();
+
+        targetWorkspace.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     // Crée une miniature synchronisée en temps réel avec le .preview-container d'un workspace
@@ -1854,9 +2362,18 @@
                 slideCounter.innerHTML = `Slide <span class="slide-num">${displaySlideNum}</span>/${count}`;
             }
 
+            const duplicateBtn = ws.querySelector('.btn-duplicate-slide');
+            if (duplicateBtn) {
+                const maxReached = count >= MAX_SLIDES;
+                duplicateBtn.disabled = maxReached;
+                duplicateBtn.title = maxReached
+                    ? `Nombre maximum de slides atteint (${MAX_SLIDES})`
+                    : 'Dupliquer cette slide et son contenu';
+            }
+
             const deleteBtn = ws.querySelector('.btn-delete-slide');
             if (deleteBtn) {
-                deleteBtn.textContent = `Supprimer slide ${displaySlideNum}/${count}`;
+                deleteBtn.textContent = 'Supprimer';
                 deleteBtn.disabled = isLockedTitleSlide(ws) || count <= 1;
             }
 
